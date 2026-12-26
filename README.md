@@ -19,12 +19,12 @@ planned, so the week is visible before the shop.
 
 ## How to play
 
-- **Ideas tab** — add meal ideas. Tap an idea to edit or delete it, or
+- **Ideas tab** — **Add idea** opens a sheet that stays open so you can add several. Tap an idea to edit or delete it, or
   **Promote to recipe** to give it a link and an ingredient list.
-- **This week tab** — fill a slot from your ideas or your recipes and the next
+- **Plan tab** — fill a slot from your ideas or your recipes and the next
   one appears, up to four dinners. Cook them in whatever order suits; hit
-  **Cooked it** when one's done. A meal with a recipe shows a 📖 chip that
-  opens the recipe in one tap.
+  **Cooked it** when one's done. A meal with a recipe shows its source as a
+  link that opens the recipe in one tap.
 - **Plan our week** — drafts dinners for the empty slots. Swap or leave out any
   of them, then add them; nothing saves until you do. It skips anything from
   the last three weeks, keeps at least half the week quick and one involved
@@ -32,11 +32,11 @@ planned, so the week is visible before the shop.
   ago. Type what's on special ("pork, salmon") and meals with those words in
   their name or ingredients come first. At the weekend it plans next week by
   default, which clears this week's dinners off the plan.
-- **Recipes tab** — the library. Paste a link from RecipeTin Eats, Hot Thai
+- **Recipes tab** — the library. Tap **Add recipe** and paste a link from RecipeTin Eats, Hot Thai
   Kitchen, Maangchi, My Korean Kitchen, Vicky Pham, Viet World Kitchen or
   Helen's Recipes and it works out the source and suggests a name; add the
   ingredients and they flow onto the shopping list whenever that meal is
-  planned. Filter by source, search by name, **+ this week** to plan it.
+  planned. Filter by source, search by name, **+ Plan** to plan it.
 - Weeks roll over automatically every Monday. Meals still on the plan are
   remembered as eaten, ticked or not, so swap out anything you didn't have.
 - Planning a meal again clears its old shopping ticks.
@@ -94,6 +94,8 @@ Notes:
 
 - One static page: `index.html` (all CSS/JS inline), `sw.js` offline shell,
   `manifest.webmanifest` + icons for the home-screen install.
+- Colour roles: `--action` red is the one main button on a screen, `--basil` green
+  means done, everything else is quiet. Emoji are for food only.
 - No build step, no framework, no server. Firebase Realtime Database (compat
   CDN) is loaded only when `firebase-config.js` has a config.
 - Icons are drawn in `tools/icon.svg`; `node tools/make-icons.mjs` renders
