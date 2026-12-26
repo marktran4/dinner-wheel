@@ -25,12 +25,21 @@ planned, so the week is visible before the shop.
   one appears, up to four dinners. Cook them in whatever order suits; hit
   **Cooked it** when one's done. A meal with a recipe shows a 📖 chip that
   opens the recipe in one tap.
+- **Plan our week** — drafts dinners for the empty slots. Swap or leave out any
+  of them, then add them; nothing saves until you do. It skips anything from
+  the last three weeks, keeps at least half the week quick and one involved
+  meal at most. If only recent meals are left, it picks the one you had longest
+  ago. Type what's on special ("pork, salmon") and meals with those words in
+  their name or ingredients come first. At the weekend it plans next week by
+  default, which clears this week's dinners off the plan.
 - **Recipes tab** — the library. Paste a link from RecipeTin Eats, Hot Thai
   Kitchen, Maangchi, My Korean Kitchen, Vicky Pham, Viet World Kitchen or
   Helen's Recipes and it works out the source and suggests a name; add the
   ingredients and they flow onto the shopping list whenever that meal is
   planned. Filter by source, search by name, **+ this week** to plan it.
-- Weeks roll over automatically every Monday.
+- Weeks roll over automatically every Monday. Meals still on the plan are
+  remembered as eaten, ticked or not, so swap out anything you didn't have.
+- Planning a meal again clears its old shopping ticks.
 - When sync is slow or offline, the last saved plan remains visible but editing
   waits for the shared database. This prevents an old phone cache from replacing
   a newer plan when the connection returns.
@@ -91,6 +100,8 @@ Notes:
   the two PNGs the manifest asks for.
 - Source of truth lives in `~/side-projects/meal-wheel/`;
   this repo is the deploy target for GitHub Pages.
-- Run the deterministic sync regressions with `node --test tests/sync.test.mjs`
+- `history/<monday>/<ideaId> = { at, cooked }` is written when a week is cleared
+  and kept for 26 weeks. Shopping ticks are keyed by idea and ingredient text.
+- Run the deterministic regressions with `node --test tests/*.test.mjs`
   from the source repo. They use an in-memory Firebase stand-in and do not
   connect to the household database.
