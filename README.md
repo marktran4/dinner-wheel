@@ -1,8 +1,8 @@
 # Nomi 🍜
 
-*Nom nom nom.* A tiny web app for Mark + Jenny: dump meal ideas into a shared
-bank, keep a library of the recipes you actually cook from, and plan up to four
-dinners for the week. A combined shopping list builds itself from what's
+*Nom nom nom.* A tiny web app for Mark + Jenny: keep one shared list of the
+dinners you cook, with recipes where you have them, and plan up to four for the
+week. A combined shopping list builds itself from what's
 planned, so the week is visible before the shop.
 
 **Live app:** https://marktran4.github.io/dinner-wheel/
@@ -19,9 +19,12 @@ planned, so the week is visible before the shop.
 
 ## How to play
 
-- **Ideas tab** — **Add idea** opens a sheet that stays open so you can add several. Tap an idea to edit or delete it, or
-  **Promote to recipe** to give it a link and an ingredient list.
-- **Plan tab** — fill a slot from your ideas or your recipes and the next
+- **Meals tab** — every dinner you know, once. **Add meal** needs only a name; a
+  recipe link and ingredients are optional and can come later. Tap a meal to edit
+  it, choose its picture or delete it. The book icon opens its recipe. Links from
+  RecipeTin Eats, Hot Thai Kitchen, Maangchi, My Korean Kitchen, Vicky Pham, Viet
+  World Kitchen and Helen's Recipes are recognised, and you can filter by source.
+- **Plan tab** — fill a slot from your meals and the next
   one appears, up to four dinners. Cook them in whatever order suits; hit
   **Cooked it** when one's done. A meal with a recipe shows its source as a
   link that opens the recipe in one tap.
@@ -33,20 +36,17 @@ planned, so the week is visible before the shop.
   default, which clears this week's dinners off the plan.
 - **Swap** on a dinner suggests another in its place; ✕ takes it off the plan.
 - **Shop tab** — ingredients from the planned meals, then extras. Ticked items
-  drop to the end once you stop ticking.
+  drop to the end once you stop ticking. A planned meal with no ingredients saved
+  offers **Add ingredients**. The list works offline and syncs when you reconnect.
 - Deleting, clearing and swapping happen straight away, with **Undo** for a few
   seconds. Undo never overwrites a change made since on the other phone.
-- Open an idea or recipe to choose its picture.
-- **Recipes tab** — the library. Tap **Add recipe** and paste a link from RecipeTin Eats, Hot Thai
-  Kitchen, Maangchi, My Korean Kitchen, Vicky Pham, Viet World Kitchen or
-  Helen's Recipes and it works out the source and suggests a name; add the
-  ingredients and they flow onto the shopping list whenever that meal is
-  planned. Filter by source, search by name, **+ Plan** to plan it.
+- If you both edit the same meal, only the fields each of you changed are saved,
+  and ingredient changes from both phones are combined.
 - Weeks roll over automatically every Monday. Meals still on the plan are
   remembered as eaten, ticked or not, so swap out anything you didn't have.
 - Planning a meal again clears its old shopping ticks.
-- When sync is slow or offline, the last saved plan remains visible but editing
-  waits for the shared database. This prevents an old phone cache from replacing
+- When sync is slow or offline, the last saved plan remains visible, but editing
+  the plan and meals waits for the shared database. This prevents an old phone cache from replacing
   a newer plan when the connection returns.
 - New meal slots record when they were planned. If an older slot has no planning
   time, automatic rollover keeps it; use **Start next week** when ready to clear
@@ -99,6 +99,11 @@ Notes:
 
 - One static page: `index.html` (all CSS/JS inline), `sw.js` offline shell,
   `manifest.webmanifest` + icons for the home-screen install.
+- In the data a meal is an `ideas` entry, plus a `recipes` entry (`recipeId`) once
+  it has a link, ingredients or notes. `ings` is kept on both; the shopping list
+  reads the idea. The two were separate tabs before v19.
+- Shopping changes go through an outbox (`dw-outbox` in localStorage) until the
+  server confirms them. Plan and meal edits never queue.
 - Ideas saved before v18 still carry an `effort` value; nothing reads it now.
 - Colour roles: `--action` red is the one main button on a screen, `--basil` green
   means done, everything else is quiet. Emoji are for food only.
