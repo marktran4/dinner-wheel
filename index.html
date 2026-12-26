@@ -15,217 +15,191 @@
 <script src="firebase-config.js"></script>
 <style>
 :root{
-  --paper:#FFF3CF; --card:#FFFDF6; --ink:#3B2B1B; --muted:#94805F;
-  --tomato:#E14B32; --tomato-dk:#C23A24; --basil:#2E7D46; --saffron:#F0A62B;
-  --denim:#3E6FB0; --plum:#8A4E85; --rust:#B85C38;
-  --line:#EFDFAE; --shadow:0 2px 10px rgba(59,43,27,.08);
+  --paper:#FFF3CF; --well:#FBEBBB; --card:#FFFDF6; --quiet:#F4E8C2; --ink:#3B2B1B; --muted:#7A6545;
+  --tomato:#E14B32;      /* the brand mark only: too light to carry white text */
+  --action:#C23A24;      /* the one main button on a screen, and anything destructive */
+  --basil:#256B3A;       /* done, and nothing else */
+  --denim:#3E6FB0; --plum:#8A4E85; --line:#EFDFAE;
+  --shadow:0 1px 2px rgba(59,43,27,.07), 0 4px 14px rgba(59,43,27,.07);
+  --r-card:16px; --r-ctl:12px; --r-pill:99px;
+  /* type: 12 labels, 14 details and buttons, 16 names and inputs, 18 headings, 24 the wordmark */
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0; padding:0}
 body{
   font-family:ui-rounded,-apple-system,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;
+  font-size:16px; font-weight:500; line-height:1.35;
   background:var(--paper); color:var(--ink);
   min-height:100vh; min-height:100dvh;
-  padding-bottom:calc(100px + env(safe-area-inset-bottom));
+  padding-bottom:calc(110px + env(safe-area-inset-bottom));
   -webkit-font-smoothing:antialiased;
 }
-button{font-family:inherit; border:none; cursor:pointer; color:inherit; background:none}
-input,textarea,select{font-family:inherit; font-size:16px; color:var(--ink)}
+button{font-family:inherit; font-size:14px; border:none; cursor:pointer; color:inherit; background:none; padding:0}
+input,textarea,select{font-family:inherit; font-size:16px; font-weight:500; color:var(--ink)}
+input::placeholder,textarea::placeholder{color:var(--muted); opacity:1}
+:focus-visible{outline:2px solid var(--denim); outline-offset:2px}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-1px}
+
+/* buttons: one main (action), the rest quiet, the least important just text */
+.planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary,
+.pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,.openbtn,
+.rmbtn,.linkbtn,.delbtn,.newweekbtn,.clearlisttop,.draftcancel,.recipechip{
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  min-height:44px; border-radius:var(--r-ctl); padding:0 14px;
+  font-size:14px; font-weight:600; white-space:nowrap; text-decoration:none;
+}
+.planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary{background:var(--action); color:#fff}
+.pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,.openbtn{background:var(--quiet); color:var(--ink)}
+.rmbtn,.newweekbtn,.clearlisttop,.draftcancel{color:var(--muted)}
+.linkbtn,.recipechip{color:var(--denim)}
+.delbtn{color:var(--action)}
+.linkbtn,.delbtn,.recipechip,.clearlisttop{padding:0}
+.planweekbtn,.sheetbtns .primary{width:100%; min-height:50px; font-size:16px}
+button:active,.openbtn:active,.recipechip:active{opacity:.7}
+
+/* form fields */
+.field,.sheet input[type=text],.sheet textarea,
+.ideaedit input[type=text],.recipeedit input[type=text],.recipeedit textarea,.recipeedit select,
+.extrarow input[type=text],.searchbox input{
+  width:100%; min-height:44px; border:1px solid var(--line); border-radius:var(--r-ctl);
+  padding:10px 12px; background:#fff;
+}
+textarea{resize:vertical; line-height:1.4}
+.fieldlab{font-size:12px; font-weight:600; color:var(--muted); margin:12px 0 4px}
 
 /* header */
 header{
   position:sticky; top:0; z-index:20; background:var(--paper);
   padding:calc(10px + env(safe-area-inset-top)) 18px 8px;
-  border-bottom:1px solid var(--line);
 }
 .brand{display:flex; align-items:center; justify-content:space-between}
-.brand h1{margin:0; font-size:24px; font-weight:900; letter-spacing:-.3px;
+.brand h1{margin:0; font-size:24px; font-weight:800; letter-spacing:-.3px;
   display:flex; align-items:center; gap:9px}
 .brand h1 .dot{color:var(--tomato)}
 /* the home-screen mark, small enough to sit on the wordmark's shoulder */
 .brandmark{width:30px; height:30px; border-radius:9px; flex:0 0 auto; display:block}
 #modebanner{
-  display:none; margin-top:6px; font-size:12px; font-weight:700;
-  background:#FCE9D8; color:var(--rust); border-radius:8px; padding:5px 9px;
+  display:none; margin-top:6px; font-size:14px;
+  background:var(--quiet); border-radius:var(--r-ctl); padding:8px 12px;
 }
 #modebanner.show{display:block}
 
 main{max-width:520px; margin:0 auto}
-.view{display:none; padding:8px 18px 24px}
+.view{display:none; padding:4px 18px 24px}
 body[data-tab="week"] #view-week,
 body[data-tab="recipes"] #view-recipes, body[data-tab="ideas"] #view-ideas{display:block}
-h2{font-size:17px; font-weight:900; margin:18px 0 10px}
-h2 small{font-weight:700; color:var(--muted); font-size:12px}
+h2{font-size:18px; font-weight:800; margin:0; letter-spacing:-.1px}
+h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; margin-left:4px}
+.weekhead{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin:8px 0}
+#slots ~ .weekhead{margin-top:24px}
 
-/* slot count segmented */
-.seg{display:inline-flex; background:#F4E8C2; border-radius:10px; padding:3px; gap:2px}
-.seg button{padding:6px 14px; border-radius:8px; font-weight:800; font-size:13px; color:var(--muted)}
+.seg{display:flex; background:var(--quiet); border-radius:var(--r-ctl); padding:3px; gap:2px}
+.seg button{flex:1; min-height:44px; border-radius:calc(var(--r-ctl) - 3px); font-weight:600; color:var(--muted)}
 .seg button.on{background:var(--card); color:var(--ink); box-shadow:var(--shadow)}
-.weekhead{display:flex; align-items:center; justify-content:space-between}
 
-/* slots */
-.slot{
-  background:var(--card); border:1px solid var(--line); border-radius:16px;
-  padding:14px; margin:10px 0; box-shadow:var(--shadow);
-  display:flex; align-items:center; gap:12px;
-}
-.slot.empty{border-style:dashed; background:transparent; box-shadow:none}
-.slot .emoji{font-size:30px; width:40px; text-align:center}
+/* cards lift off the paper with a shadow; no outline as well */
+.slot,.idea,.recipe,.shopcard{background:var(--card); border-radius:var(--r-card); box-shadow:var(--shadow)}
+.emoji{flex:0 0 auto; text-align:center; line-height:1.2}
+.name{font-size:16px; font-weight:800; line-height:1.25; overflow-wrap:anywhere}
+.meta{font-size:14px; color:var(--muted); margin-top:2px}
+
+/* the week */
+.slot{padding:14px 14px 8px; margin:10px 0}
+.slotmain{display:flex; align-items:center; gap:12px}
+.slot .emoji{font-size:32px; width:40px}
 .slot .body{flex:1; min-width:0}
-.slot .name{font-weight:900; font-size:16px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.slot .meta{
-  font-size:12px; color:var(--muted); font-weight:700; margin-top:3px;
-  display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-}
-.slot .metalink{margin-top:5px}
-/* on a narrow phone the emoji and the Cooked button squeeze the text column
-   until the meta breaks over three lines — give it the room back */
-@media (max-width:359px){
-  .slot{padding:12px 12px; gap:9px}
-  .slot .emoji{font-size:25px; width:28px}
-  .cookbtn{font-size:11.5px; padding:7px 9px}
-  .slot .meta{gap:7px}
-}
-.slot .actions{display:flex; flex-direction:column; gap:6px; align-items:flex-end; flex:0 0 auto; max-width:116px}
-.cookbtn{background:var(--basil); color:#fff; font-weight:800; font-size:12px; border-radius:9px; padding:7px 10px}
-.cookbtn.done{background:transparent; color:var(--basil); padding:4px 0}
-.rmbtn{color:var(--muted); font-size:12px; font-weight:700}
-.slot.empty .fill{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
-.pickbtn{background:var(--tomato); color:#fff; font-weight:800; font-size:13px; border-radius:10px; padding:8px 14px}
-.picklink{color:var(--tomato); font-weight:800; font-size:13px}
-.slotlabel{font-size:11px; font-weight:800; color:var(--muted); letter-spacing:.4px}
-.newweekbtn{
-  width:100%; margin:4px 0 2px; background:transparent; border:1px dashed var(--line);
-  color:var(--muted); font-weight:800; font-size:13px; border-radius:12px; padding:11px;
-}
-.newweekbtn:active{background:#F4E8C2}
+.slot .actions{display:flex; align-items:center; flex-wrap:wrap; gap:0 16px; margin-top:4px; padding-left:52px}
+.slot .actions .cookbtn{margin-left:auto}
+.rmbtn{padding:0}
+@media (max-width:359px){ .slot .actions{padding-left:0} }
+.slot.done{background:var(--well); box-shadow:none}
+.slot.done .name{color:var(--muted); font-weight:600}
+.slot.done .emoji{opacity:.5}
+.cookbtn.done{background:none; color:var(--basil); padding:0}
+.slot.empty{background:var(--well); box-shadow:none; padding:12px 14px 14px}
+.slot.empty .meta{margin:0 0 8px}
+.slot.empty .fill{display:flex; gap:8px; flex-wrap:wrap}
+.slot.empty .pickbtn{background:var(--card)}
+.planweekbtn{margin:6px 0 0}
+.newweekbtn{width:100%; margin-top:4px}
 
 /* plan our week */
-.planweekbtn{
-  width:100%; margin:4px 0 8px; background:var(--basil); color:#fff;
-  font-weight:900; font-size:15px; border-radius:12px; padding:13px;
-}
-.sheet.draftsheet{max-height:88vh; max-height:88dvh; overflow-y:auto; text-align:left}
-.draftsheet .seg{display:flex; margin:0 0 12px}
-.draftsheet .seg button{flex:1}
+.sheet.draftsheet,.sheet.formsheet{max-height:88vh; max-height:88dvh; overflow-y:auto; text-align:left}
+.draftsheet .seg{margin:0 0 4px}
 .specialsrow{display:flex; gap:8px}
-.specialsrow input{flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff}
-.draftnote{font-size:12.5px; font-weight:700; color:var(--rust); margin:8px 0 0}
+.specialsrow input{flex:1; min-width:0}
+.draftnote{font-size:14px; color:var(--action); margin:8px 0 0}
 .draftnote:empty{display:none}
-.draftmeal{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line)}
-.draftmeal .emoji{font-size:26px; width:34px; text-align:center}
+#draftlist{margin-top:8px}
+.draftmeal{display:flex; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--line)}
+.draftmeal .emoji{font-size:26px; width:34px}
 .draftmeal .body{flex:1; min-width:0}
-.draftmeal .name{font-weight:900; font-size:15px}
-.draftmeal .meta{font-size:12px; color:var(--muted); font-weight:700; margin-top:1px}
-.swapbtn{background:#F4E8C2; font-weight:800; font-size:12px; border-radius:9px; padding:8px 12px}
-.draftsheet .sheetbtns{margin-top:16px}
-.draftcancel{color:var(--muted); font-weight:800; font-size:14px; padding:8px}
+.draftmeal .rmitem{margin-right:-12px}
 
-/* shop list */
-.shopcard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow)}
-.shopmeal{font-size:12px; font-weight:900; color:var(--muted); margin:10px 0 4px; text-transform:uppercase; letter-spacing:.5px}
-.shopmeal:first-child{margin-top:0}
-.shopitem{display:flex; align-items:center; gap:10px; padding:6px 0; font-weight:700; font-size:15px}
-.shopitem input{width:20px; height:20px; accent-color:var(--basil)}
+/* shopping list: the whole row ticks */
+.shopcard{padding:6px 14px 14px}
+.shopmeal{font-size:14px; font-weight:600; color:var(--muted); margin:14px 0 2px}
+.shopmeal:first-child{margin-top:8px}
+.shopitem{display:flex; align-items:center; border-bottom:1px solid var(--line)}
+.shopitem label{flex:1; min-width:0; min-height:44px; padding:8px 0; display:flex; align-items:center; gap:12px; cursor:pointer; overflow-wrap:anywhere}
+.shopitem input{
+  -webkit-appearance:none; appearance:none; flex:0 0 auto; margin:0; width:24px; height:24px;
+  border:2px solid #A8905F; border-radius:var(--r-pill); background:#fff center/14px no-repeat;
+}
+.shopitem input:checked{
+  background-color:var(--basil); border-color:var(--basil);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.7 4.7L19 7.5'/%3E%3C/svg%3E");
+}
 .shopitem.done label{text-decoration:line-through; color:var(--muted)}
-.shopitem label{flex:1}
-.extrarow{display:flex; gap:8px; margin-top:10px}
-.extrarow input[type=text]{flex:1; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff}
-.addextra{background:var(--saffron); color:var(--ink); font-weight:900; border-radius:10px; padding:0 14px}
-.rmitem{color:var(--muted); font-weight:800; font-size:15px; padding:2px 8px}
-.clearlisttop{background:#FCE9D8; color:var(--tomato); font-weight:800; font-size:12px; border-radius:8px; padding:6px 10px; white-space:nowrap}
+.extrarow{display:flex; gap:8px; margin-top:14px}
+.extrarow input[type=text]{flex:1; min-width:0}
+.rmitem{width:44px; height:44px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); font-size:16px}
+.shopitem .rmitem{margin-right:-12px}
 
-/* filter chips */
-.chip{
-  border:1px solid var(--line); background:var(--card); border-radius:99px;
-  padding:6px 13px; font-weight:800; font-size:13px; color:var(--muted);
-}
-.chip.on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
-
-/* ideas */
-.addcard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow)}
-.addcard input[type=text], .addcard textarea{
-  width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; background:#fff;
-}
-.addcard textarea{margin-top:8px; min-height:64px; resize:vertical}
-.addrow{display:flex; gap:8px; margin-top:10px; align-items:center; justify-content:space-between}
-.addbtn{background:var(--tomato); color:#fff; font-weight:900; font-size:15px; border-radius:12px; padding:11px 22px}
-.idea{
-  background:var(--card); border:1px solid var(--line); border-radius:14px;
-  padding:12px 14px; margin:8px 0; box-shadow:var(--shadow);
-}
-.idearow{display:flex; align-items:center; gap:12px}
-.idea .emoji{font-size:24px; width:32px; text-align:center}
-.idea .body{flex:1; min-width:0}
-.idea .name{font-weight:900; font-size:15px}
-.idea .meta{font-size:11.5px; color:var(--muted); font-weight:700; margin-top:1px}
-.idea .planbtn{background:#F4E8C2; font-weight:800; font-size:12px; border-radius:9px; padding:7px 11px; white-space:nowrap}
-.idea .planbtn:disabled{opacity:.4}
-.ideaedit{margin-top:10px; border-top:1px dashed var(--line); padding-top:10px; display:none}
-.idea.open .ideaedit{display:block}
-.ideaedit input[type=text], .ideaedit textarea{width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff}
-.ideaedit textarea{margin-top:8px; min-height:56px}
-.editrow{display:flex; justify-content:space-between; margin-top:10px; align-items:center}
-.savebtn{background:var(--basil); color:#fff; font-weight:800; border-radius:10px; padding:8px 16px; font-size:13px}
-.delbtn{color:var(--tomato); font-weight:800; font-size:13px}
-.byline{font-weight:800}
-.byline.mark{color:var(--denim)} .byline.jenny{color:var(--plum)}
-.empty-ideas{color:var(--muted); font-weight:700; text-align:center; padding:26px 10px}
-.ideasearch{width:100%; border:1px solid var(--line); border-radius:12px; padding:11px 14px; background:#fff; margin-bottom:6px}
-.ideaacts{display:flex; flex-direction:column; gap:6px; align-items:flex-end}
-
-/* recipes */
-#newrname, #newrings{margin-top:8px}
-.srcbadge{display:none; margin-top:8px; font-size:12.5px; font-weight:800; color:var(--basil)}
-.srcbadge.show{display:block}
-.srcrow{display:flex; gap:8px; overflow-x:auto; padding:2px 18px 8px; margin:0 -18px; scrollbar-width:none}
+/* search + filter chips */
+.searchbox{position:relative; margin-bottom:10px}
+.searchbox .lineico{position:absolute; left:14px; top:50%; transform:translateY(-50%); width:18px; height:18px; color:var(--muted); pointer-events:none}
+.searchbox input{padding-left:40px; border-color:transparent; box-shadow:var(--shadow)}
+.srcrow{display:flex; gap:8px; overflow-x:auto; padding:0 18px 10px; margin:0 -18px; scrollbar-width:none}
+.srcrow:empty{display:none}
 .srcrow::-webkit-scrollbar{display:none}
-.srcrow .chip{flex:0 0 auto; white-space:nowrap}
-.recipe{
-  background:var(--card); border:1px solid var(--line); border-radius:14px;
-  padding:12px 14px; margin:8px 0; box-shadow:var(--shadow);
+.chip{
+  flex:0 0 auto; min-height:44px; border-radius:var(--r-pill); padding:0 16px;
+  background:var(--quiet); color:var(--muted); font-weight:600; white-space:nowrap;
 }
-.reciperow{display:flex; align-items:center; gap:12px}
-.recipe .emoji{font-size:24px; width:32px; text-align:center}
-.recipe .body{flex:1; min-width:0}
-.recipe .name{font-weight:900; font-size:15px}
-.recipe .meta{font-size:11.5px; color:var(--muted); font-weight:700; margin-top:1px}
-.recipeacts{display:flex; flex-direction:column; gap:6px; align-items:flex-end}
-.openbtn{
-  background:#EAF0F8; color:var(--denim); font-weight:800; font-size:12px; border-radius:9px;
-  padding:7px 11px; white-space:nowrap; text-decoration:none; display:inline-block;
-}
-.recipe .planbtn{background:#F4E8C2; font-weight:800; font-size:12px; border-radius:9px; padding:7px 11px; white-space:nowrap}
-.recipe .planbtn:disabled{opacity:.4}
-.recipeedit{margin-top:10px; border-top:1px dashed var(--line); padding-top:10px; display:none}
-.recipe.open .recipeedit{display:block}
-.recipeedit input[type=text], .recipeedit textarea, .recipeedit select{
-  width:100%; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff;
-}
-.recipeedit textarea{min-height:96px; resize:vertical}
-.fieldlab{font-size:10.5px; font-weight:800; color:var(--muted); letter-spacing:.4px; margin:10px 0 4px}
-.recipeedit .fieldlab:first-child{margin-top:0}
-.inglist{
-  background:#FBF6E6; border:1px solid var(--line); border-radius:10px; padding:9px 12px;
-  font-size:13px; font-weight:700; white-space:pre-wrap; word-break:break-word;
-}
-.inglist.none{color:var(--muted); font-style:italic}
-.linkline{margin-top:10px}
-.linkbtn{color:var(--denim); font-weight:800; font-size:13px; padding:0}
-.recipechip{
-  background:#EAF0F8; color:var(--denim); border-radius:7px; padding:2px 8px;
-  font-weight:800; font-size:11px; text-decoration:none; white-space:nowrap;
-}
+.chip.on{background:var(--ink); color:var(--paper)}
 
-/* tabbar — a floating pill, centred, sized to its tabs */
+/* ideas + recipes */
+.idea,.recipe{padding:10px 14px; margin:10px 0}
+.idearow,.reciperow{display:flex; align-items:center; gap:12px}
+.idea .emoji,.recipe .emoji{font-size:26px; width:32px}
+.idea .body,.recipe .body{flex:1; min-width:0; min-height:44px; display:flex; flex-direction:column; justify-content:center; cursor:pointer}
+.ideaacts,.recipeacts{display:flex; flex-direction:column; gap:6px; align-items:stretch}
+.planbtn:disabled{background:none; color:var(--muted); padding:0; cursor:default}
+.idea .name .lineico{color:var(--muted); vertical-align:-.12em}
+.ideaedit,.recipeedit{margin-top:10px; border-top:1px solid var(--line); padding:2px 0 4px; display:none}
+.idea.open .ideaedit,.recipe.open .recipeedit{display:block}
+.recipeedit textarea{min-height:110px}
+.editrow{display:flex; justify-content:space-between; margin-top:12px; align-items:center}
+.savebtn{padding:0 22px}
+.byline{font-weight:600}
+.byline.mark{color:var(--denim)} .byline.jenny{color:var(--plum)}
+.empty-ideas{color:var(--muted); text-align:center; padding:28px 10px}
+.empty-ideas .openadd{margin-top:14px}
+.inglist{background:var(--well); border-radius:var(--r-ctl); padding:10px 12px; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere}
+.inglist.none{color:var(--muted)}
+.srcbadge{display:none; margin-top:8px; font-size:14px; font-weight:600; color:var(--muted)}
+.srcbadge.show{display:block}
+
+/* tabbar: a floating pill, centred, sized to its tabs */
 nav{
   position:fixed; z-index:30;
   bottom:calc(14px + env(safe-area-inset-bottom));
   left:50%; transform:translateX(-50%);
   display:flex; gap:2px;
   max-width:calc(100vw - 28px);
-  background:rgba(255,253,246,.88); backdrop-filter:blur(16px);
-  border:1px solid var(--line); border-radius:99px;
+  background:rgba(255,253,246,.94); -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  border-radius:var(--r-pill);
   padding:5px;
   box-shadow:0 6px 22px rgba(59,43,27,.18);
   transition:transform .26s ease, opacity .26s ease;
@@ -238,18 +212,14 @@ nav.tucked{
 @media (prefers-reduced-motion: reduce){ nav{transition:opacity .15s ease} nav.tucked{transform:translateX(-50%)} }
 nav button{
   display:flex; flex-direction:column; align-items:center; gap:2px;
-  font-size:10.5px; font-weight:800; color:var(--muted);
-  border-radius:99px; padding:7px 15px; white-space:nowrap;
+  min-width:84px; font-size:12px; font-weight:600; color:var(--muted);
+  border-radius:var(--r-pill); padding:7px 14px; white-space:nowrap;
 }
 .lineico{
-  width:1.05em; height:1.05em; flex:0 0 auto;
-  fill:none; stroke:currentColor; stroke-width:1.8;
+  width:1.15em; height:1.15em; flex:0 0 auto;
+  fill:none; stroke:currentColor; stroke-width:2;
   stroke-linecap:round; stroke-linejoin:round;
 }
-.pickbtn, .recipechip, .linkbtn, .newweekbtn{display:inline-flex; align-items:center; gap:6px}
-.newweekbtn{justify-content:center}
-.idea .name .lineico{opacity:.55; vertical-align:-.12em}
-
 nav button .ico{
   width:21px; height:21px; display:block;
   fill:none; stroke:currentColor; stroke-width:1.7;
@@ -261,7 +231,7 @@ body[data-tab="week"] nav .t-week .acc,
 body[data-tab="recipes"] nav .t-recipes .acc,
 body[data-tab="ideas"] nav .t-ideas .acc{fill:var(--tomato); opacity:1}
 body[data-tab="week"] nav .t-week,
-body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{color:var(--ink); background:#F4E8C2}
+body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{color:var(--ink); background:var(--quiet)}
 
 /* overlays */
 .overlay{
@@ -270,25 +240,22 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
 }
 .overlay.show{display:flex}
 .sheet{
-  background:var(--card); border-radius:22px 22px 0 0; width:100%; max-width:520px;
-  padding:24px 22px calc(28px + env(safe-area-inset-bottom)); text-align:center;
+  background:var(--card); border-radius:var(--r-card) var(--r-card) 0 0; width:100%; max-width:520px;
+  padding:22px 20px calc(16px + env(safe-area-inset-bottom)); text-align:center;
 }
-.sheet h3{margin:0 0 6px; font-size:20px; font-weight:900}
-.sheet p{margin:4px 0 14px; color:var(--muted); font-weight:700; font-size:14px}
-.sheetbtns{display:flex; flex-direction:column; gap:10px; margin-top:8px}
-.sheetbtns .primary{background:var(--basil); color:#fff; font-weight:900; font-size:16px; border-radius:14px; padding:14px}
-.whorow{display:flex; gap:12px; margin-top:14px}
-.whorow button{
-  flex:1; border-radius:16px; padding:20px 10px; font-size:17px; font-weight:900; color:#fff;
-}
+.sheet h3{margin:0 0 4px; font-size:18px; font-weight:800}
+.sheet p{margin:0 0 14px; color:var(--muted); font-size:14px}
+.sheetbtns{display:flex; flex-direction:column; gap:4px; margin-top:16px}
+.whorow{display:flex; gap:12px; margin:14px 0}
+.whorow button{flex:1; min-height:64px; border-radius:var(--r-ctl); font-size:16px; font-weight:600; color:#fff}
 .who-mark{background:var(--denim)} .who-jenny{background:var(--plum)}
-.keyinput{width:100%; border:1px solid var(--line); border-radius:12px; padding:12px; background:#fff; margin-bottom:10px}
 
+/* up top, so it never covers a sheet's buttons */
 #toast{
-  position:fixed; left:50%; transform:translateX(-50%); bottom:calc(100px + env(safe-area-inset-bottom));
-  background:var(--ink); color:var(--paper); font-weight:800; font-size:14px;
-  padding:10px 18px; border-radius:99px; z-index:60; opacity:0; transition:opacity .25s;
-  pointer-events:none; white-space:nowrap;
+  position:fixed; left:50%; transform:translateX(-50%); top:calc(60px + env(safe-area-inset-top));
+  background:var(--ink); color:var(--paper); font-weight:600; font-size:14px; text-align:center;
+  padding:11px 18px; border-radius:var(--r-pill); z-index:60; opacity:0; transition:opacity .25s;
+  pointer-events:none; width:max-content; max-width:calc(100vw - 32px);
 }
 #toast.show{opacity:1}
 .confetti{position:fixed; z-index:70; width:10px; height:14px; border-radius:2px; pointer-events:none; top:0; left:0}
@@ -320,7 +287,7 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
 <main>
   <section class="view" id="view-week">
     <div class="weekhead">
-      <h2>This week's meal plan</h2>
+      <h2 id="weektitle"></h2>
     </div>
     <div id="slots"></div>
     <button class="planweekbtn" data-act="planweek" id="planweekbtn" style="display:none">Plan our week</button>
@@ -334,31 +301,21 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
   </section>
 
   <section class="view" id="view-recipes">
-    <h2>Add a recipe</h2>
-    <div class="addcard">
-      <input type="text" id="newurl" placeholder="🔗 Paste a link (optional)" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <div class="srcbadge" id="srcbadge"></div>
-      <input type="text" id="newrname" placeholder="Recipe name" maxlength="40" autocomplete="off">
-      <textarea id="newrings" placeholder="Ingredients — one per line"></textarea>
-      <div class="addrow"><span></span><button class="addbtn" id="addrbtn">Add</button></div>
+    <div class="weekhead">
+      <h2>The library <small id="libcount"></small></h2>
+      <button class="openadd" data-sheet="recipe-overlay">Add recipe</button>
     </div>
-    <h2>The library <small id="libcount"></small></h2>
+    <div class="searchbox" id="recipesearchbox"><input type="text" id="recipesearch" placeholder="Search recipes" maxlength="40" autocomplete="off"></div>
     <div class="srcrow" id="srcrow"></div>
-    <input type="text" id="recipesearch" class="ideasearch" placeholder="🔎 Search recipes" maxlength="40" autocomplete="off">
     <div id="recipes"></div>
   </section>
 
   <section class="view" id="view-ideas">
-    <h2>Add a meal idea <small>+2 pts</small></h2>
-    <div class="addcard">
-      <input type="text" id="newname" placeholder="e.g. Butter chicken" maxlength="40">
-      <div class="addrow">
-        <div class="seg" id="neweffort"></div>
-        <button class="addbtn" id="addbtn">Add</button>
-      </div>
+    <div class="weekhead">
+      <h2>The idea bank <small id="bankcount"></small></h2>
+      <button class="openadd" data-sheet="idea-overlay">Add idea</button>
     </div>
-    <h2>The idea bank <small id="bankcount"></small></h2>
-    <input type="text" id="ideasearch" class="ideasearch" placeholder="🔎 Search ideas" maxlength="40" autocomplete="off">
+    <div class="searchbox" id="ideasearchbox"><input type="text" id="ideasearch" placeholder="Search ideas" maxlength="40" autocomplete="off"></div>
     <div id="ideas"></div>
   </section>
 </main>
@@ -372,7 +329,7 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
       <circle class="acc" cx="8" cy="15.4" r="1.5"/>
       <circle class="acc" cx="12" cy="15.4" r="1.5"/>
       <circle class="acc" cx="16" cy="15.4" r="1.5"/>
-    </svg>This week</button>
+    </svg>Plan</button>
   <button class="t-recipes" data-tab="recipes">
     <!-- open book, bookmarked -->
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -395,18 +352,49 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
     <h3>Whose phone is this?</h3>
     <p>Just once, so the app knows who's adding what.</p>
     <div class="whorow">
-      <button class="who-mark" data-who="mark">Mark 🧑‍🍳</button>
-      <button class="who-jenny" data-who="jenny">Jenny 👩‍🍳</button>
+      <button class="who-mark" data-who="mark">Mark</button>
+      <button class="who-jenny" data-who="jenny">Jenny</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="recipe-overlay">
+  <div class="sheet formsheet">
+    <h3>Add a recipe</h3>
+    <div class="fieldlab">Link (optional)</div>
+    <input type="text" id="newurl" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="srcbadge" id="srcbadge"></div>
+    <div class="fieldlab">Name</div>
+    <input type="text" id="newrname" maxlength="40" autocomplete="off">
+    <div class="fieldlab">Ingredients, one per line</div>
+    <textarea id="newrings" rows="4"></textarea>
+    <div class="sheetbtns">
+      <button class="primary" id="addrbtn">Add recipe</button>
+      <button class="draftcancel" data-act="closesheet">Not now</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="idea-overlay">
+  <div class="sheet formsheet">
+    <h3>Add a meal idea</h3>
+    <div class="fieldlab">Name</div>
+    <input type="text" id="newname" placeholder="e.g. Butter chicken" maxlength="40" autocomplete="off">
+    <div class="fieldlab">How much work is it?</div>
+    <div class="seg" id="neweffort"></div>
+    <div class="sheetbtns">
+      <button class="primary" id="addbtn">Add idea</button>
+      <button class="draftcancel" data-act="closesheet">Done</button>
     </div>
   </div>
 </div>
 
 <div class="overlay" id="draft-overlay">
   <div class="sheet draftsheet">
-    <h3>Plan our week</h3>
+    <h3 id="drafttitle"></h3>
     <p id="draftintro"></p>
     <div class="seg" id="draftmode"></div>
-    <div class="fieldlab">WHAT'S ON SPECIAL? (OPTIONAL)</div>
+    <div class="fieldlab">What's on special? (optional)</div>
     <div class="specialsrow">
       <input type="text" id="specials" placeholder="e.g. pork, salmon" maxlength="80" autocomplete="off">
       <button class="addextra" data-act="dspecials">Update</button>
@@ -424,7 +412,7 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
   <div class="sheet">
     <h3>Kitchen code</h3>
     <p>Open the link Mark sent (it has the code built in), or paste the link or code here.</p>
-    <input class="keyinput" type="text" id="keyinput" placeholder="Paste link or code">
+    <input type="text" id="keyinput" placeholder="Paste link or code">
     <div class="sheetbtns"><button class="primary" id="keysave">Let's cook</button></div>
   </div>
 </div>
@@ -437,7 +425,7 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
 
 /* ---------- constants ---------- */
 var EFFORTS = ['quick','standard','involved'];
-var EFFORT_ICON = { quick:'🟢', standard:'🟡', involved:'🔴' };
+var EFFORT_LABEL = { quick:'Quick', standard:'Standard', involved:'Involved' };
 var EFFORT_MIGRATE = { normal:'standard', fancy:'involved' };  // old labels -> renamed tiers
 var CONFETTI = ['#E14B32','#F0A62B','#2E7D46','#3E6FB0','#8A4E85','#B85C38'];
 var NAMES = { mark:'Mark', jenny:'Jenny' };
@@ -473,6 +461,9 @@ var ICONS = {
   book: '<path d="M12 8v11.6"/>'
       + '<path d="M12 8C10.6 6.6 8.6 5.9 5.7 5.9c-.8 0-1.4.6-1.4 1.3v9.5c0 .7.6 1.3 1.4 1.3 2.9 0 4.9.7 6.3 2.1"/>'
       + '<path d="M12 8c1.4-1.4 3.4-2.1 6.3-2.1.8 0 1.4.6 1.4 1.3v9.5c0 .7-.6 1.3-1.4 1.3-2.9 0-4.9.7-6.3 2.1"/>',
+  check:'<path d="M5 12.5l4.7 4.7L19 7.5"/>',
+  cross:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6l4.6 4.6"/>',
   again:'<path d="M20.4 12a8.4 8.4 0 1 1-2.5-6"/><path d="M20.5 4.6v4.1h-4.1"/>'
 };
 function icon(name){
@@ -995,7 +986,7 @@ function startNextWeek(slotsToPlan, onPlanned){
     Object.keys(slotsToPlan).forEach(function(i){ clearTicks(slotsToPlan[i].ideaId, after); });
   }
   Object.assign(after, archivePatch(expected,next));
-  function done(){ if (onPlanned) onPlanned(); else toast('Fresh week — plan away 🗓️'); }
+  function done(){ if (onPlanned) onPlanned(); else toast('Fresh week, plan away'); }
   if (Store.mode === 'local'){
     Store.patch(Object.assign({ 'week': next }, after));
     done();
@@ -1046,9 +1037,18 @@ function pickEmoji(name){
 function agoLabel(ts){
   if (!ts) return 'never cooked';
   var days = Math.floor((Date.now()-ts)/86400000);
-  if (days<1) return 'cooked today';
+  if (days<1) return 'today';
   if (days<7) return days+'d ago';
   return Math.floor(days/7)+'w ago';
+}
+var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* "28 Dec to 3 Jan" for the week starting on that Monday */
+function weekDates(key){
+  var a = dayOffset(key,0), b = dayOffset(key,6), same = a.getMonth() === b.getMonth();
+  return a.getDate()+(same ? '' : ' '+MONTHS[a.getMonth()])+' to '+b.getDate()+' '+MONTHS[b.getMonth()];
+}
+function weekTitle(key){
+  return key === weekKey() ? 'This week' : key === nextWeekKey() ? 'Next week' : 'Dinners';
 }
 /* ---------- recipes ---------- */
 /* Only ever render http(s) in an href — a pasted javascript: URL must not
@@ -1207,44 +1207,43 @@ function renderWeek(){
   var exVal = exEl ? exEl.value : '';
   var exFocus = exEl && document.activeElement === exEl;
 
+  document.getElementById('weektitle').innerHTML = weekTitle(w.key)+' <small>'+weekDates(w.key)+'</small>';
+
   /* slots */
   var html = '';
-  var shown = visibleSlots();
+  var shown = visibleSlots(), room = 0;
+  for (var r=0;r<MAX_SLOTS;r++){ if (!slotFilled(r)) room++; }
   for (var i=0;i<shown;i++){
     var s = slot(i);
     var idea = s && s.ideaId ? ideas()[s.ideaId] : null;
     if (idea){
       /* one tap from tonight's dinner to the method on the source site */
       var rc = recipeOfIdea(idea), rcUrl = rc ? safeUrl(rc.url) : '';
-      var rchip = rcUrl
-        ? '<a class="recipechip" href="'+esc(rcUrl)+'" target="_blank" rel="noopener">'+icon('book')+esc(sourceMeta(rc.source||'other').label)+' ↗</a>'
-        : '';
-      html += '<div class="slot" data-i="'+i+'">'
-        + '<div class="emoji">'+esc(idea.emoji)+'</div>'
-        + '<div class="body">'
-        +   '<div class="slotlabel">MEAL '+(i+1)+'</div>'
-        +   '<div class="name">'+esc(idea.name)+'</div>'
+      html += '<div class="slot'+(s.cooked?' done':'')+'" data-i="'+i+'">'
+        + '<div class="slotmain"><div class="emoji">'+esc(idea.emoji)+'</div>'
+        + '<div class="body"><div class="name">'+esc(idea.name)+'</div>'
         +   (byline(idea.by) ? '<div class="meta">'+byline(idea.by)+'</div>' : '')
-        +   (rchip ? '<div class="metalink">'+rchip+'</div>' : '')
-        + '</div>'
+        + '</div></div>'
         + '<div class="actions">'
+        +   (rcUrl ? '<a class="recipechip" href="'+esc(rcUrl)+'" target="_blank" rel="noopener">'+icon('book')+esc(sourceMeta(rc.source||'other').label)+'</a>' : '')
+        +   '<button class="rmbtn" data-act="remove" data-i="'+i+'">Swap out</button>'
         +   (s.cooked
-              ? '<button class="cookbtn done" data-act="uncook" data-i="'+i+'" title="Tap to undo">Cooked 🎉</button>'
-              : '<button class="cookbtn" data-act="cook" data-i="'+i+'">Cooked it ✓</button>')
-        +   '<button class="rmbtn" data-act="remove" data-i="'+i+'">swap out</button>'
+              ? '<button class="cookbtn done" data-act="uncook" data-i="'+i+'" title="Tap to undo">'+icon('check')+'Cooked</button>'
+              : '<button class="cookbtn" data-act="cook" data-i="'+i+'">Cooked it</button>')
         + '</div></div>';
     } else {
       html += '<div class="slot empty" data-i="'+i+'">'
-        + '<div class="body"><div class="slotlabel">MEAL '+(i+1)+'</div>'
-        + '<div class="fill" style="margin-top:6px">'
-        +   '<button class="pickbtn" data-act="gopick">'+icon('bulb')+'Pick an idea</button>'
-        +   '<button class="picklink" data-act="gorecipe">or a recipe</button>'
-        + '</div></div></div>';
+        + '<div class="meta">Room for '+room+(room < MAX_SLOTS ? ' more' : '')+' dinner'+(room > 1 ? 's' : '')+'</div>'
+        + '<div class="fill">'
+        +   '<button class="pickbtn" data-act="gopick">Pick an idea</button>'
+        +   '<button class="pickbtn" data-act="gorecipe">Pick a recipe</button>'
+        + '</div></div>';
     }
   }
   document.getElementById('slots').innerHTML = html;
-  document.getElementById('planweekbtn').style.display =
-    (nextEmpty() !== -1 || canDraftNext()) ? '' : 'none';
+  var planBtn = document.getElementById('planweekbtn');
+  planBtn.style.display = (nextEmpty() !== -1 || canDraftNext()) ? '' : 'none';
+  planBtn.textContent = canDraftNext() ? 'Plan next week' : 'Plan our week';
 
   /* shop list */
   var items = [], done = 0;
@@ -1262,19 +1261,19 @@ function renderWeek(){
     shopHtml += '<div class="shopmeal">'+esc(grp.meal)+'</div>';
     grp.lines.forEach(function(it){
       var ck = !!shop()[it.key]; if (ck) done++;
-      shopHtml += '<div class="shopitem'+(ck?' done':'')+'"><input type="checkbox" id="sh_'+it.key+'" data-act="shopck" data-key="'+it.key+'" '+(ck?'checked':'')+'><label for="sh_'+it.key+'">'+esc(it.label)+'</label></div>';
+      shopHtml += '<div class="shopitem'+(ck?' done':'')+'"><label><input type="checkbox" data-act="shopck" data-key="'+it.key+'" '+(ck?'checked':'')+'><span>'+esc(it.label)+'</span></label></div>';
     });
   });
   var exKeys = Object.keys(ex);
   if (exKeys.length){
-    shopHtml += '<div class="shopmeal">➕ Extras</div>';
+    shopHtml += '<div class="shopmeal">Extras</div>';
     exKeys.forEach(function(k){
       var it = ex[k]; var ck = !!it.done; if (ck) done++;
-      shopHtml += '<div class="shopitem'+(ck?' done':'')+'"><input type="checkbox" id="ex_'+k+'" data-act="extrack" data-key="'+k+'" '+(ck?'checked':'')+'><label for="ex_'+k+'">'+esc(it.name)+'</label><button class="rmitem" data-act="rmextra" data-key="'+k+'">✕</button></div>';
+      shopHtml += '<div class="shopitem'+(ck?' done':'')+'"><label><input type="checkbox" data-act="extrack" data-key="'+k+'" '+(ck?'checked':'')+'><span>'+esc(it.name)+'</span></label><button class="rmitem" data-act="rmextra" data-key="'+k+'" aria-label="Remove '+esc(it.name)+'">'+icon('cross')+'</button></div>';
     });
   }
   var hasAny = items.length || exKeys.length;
-  shopHtml += '<div class="extrarow"><input type="text" id="extrainput" placeholder="Add extra item (milk, bread...)" maxlength="40"><button class="addextra" data-act="addextra">Add</button></div>';
+  shopHtml += '<div class="extrarow"><input type="text" id="extrainput" placeholder="Add milk, bread..." maxlength="40"><button class="addextra" data-act="addextra">Add</button></div>';
   document.getElementById('shopcard').innerHTML = shopHtml;
   var clearBtn = document.getElementById('clearlistbtn');
   if (clearBtn) clearBtn.style.display = hasAny ? '' : 'none';
@@ -1282,7 +1281,7 @@ function renderWeek(){
   if (exEl2 && exVal) exEl2.value = exVal;
   if (exEl2 && exFocus) exEl2.focus();
   var total = items.reduce(function(a,g){return a+g.lines.length;},0) + exKeys.length;
-  document.getElementById('shopcount').textContent = total ? (done+'/'+total+' in the trolley') : '';
+  document.getElementById('shopcount').textContent = total ? (done+' of '+total) : '';
 }
 
 /* ---------- planning a slot ---------- */
@@ -1300,7 +1299,7 @@ function lockIn(ideaId, slotIdx){
   clearTicks(ideaId, patch);
   Store.patch(patch,function(){
     confetti(wasLast);
-    if (bonus) toast('That\'s the week planned! 🎉');
+    if (bonus) toast('That\'s the week planned!');
     else toast((idea?idea.name:'Meal')+' → Meal '+(slotIdx+1));
   });
 }
@@ -1368,6 +1367,7 @@ function renderDraft(){
   var modeEl = document.getElementById('draftmode');
   modeEl.innerHTML = modes;
   modeEl.style.display = modes ? '' : 'none';
+  document.getElementById('drafttitle').textContent = draft.mode === 'next' ? 'Plan next week' : 'Plan our week';
   document.getElementById('draftintro').textContent = draft.mode === 'next'
     ? 'Starts Monday\'s week, and clears this week\'s dinners off the plan.'
     : 'Fills the empty dinners. Nothing saves until you add them.';
@@ -1379,12 +1379,12 @@ function renderDraft(){
   document.getElementById('draftnote').textContent = missing.length ? 'No saved meals mention '+missing.join(' or ')+'.' : '';
 
   document.getElementById('draftlist').innerHTML = draft.ids.map(function(id,i){
-    var o = ideas()[id];
+    var o = ideas()[id], why = whyMeal(id,specials);
     return '<div class="draftmeal"><div class="emoji">'+esc(o.emoji)+'</div>'
       + '<div class="body"><div class="name">'+esc(o.name)+'</div>'
-      + '<div class="meta">'+EFFORT_ICON[effortOf(id)]+' '+esc(whyMeal(id,specials))+'</div></div>'
+      + '<div class="meta">'+(EFFORT_LABEL[effortOf(id)]||'Standard')+', '+esc(why.charAt(0).toLowerCase()+why.slice(1))+'</div></div>'
       + '<button class="swapbtn" data-act="dswap" data-i="'+i+'">Swap</button>'
-      + '<button class="rmitem" data-act="dremove" data-i="'+i+'" aria-label="Leave out '+esc(o.name)+'">✕</button></div>';
+      + '<button class="rmitem" data-act="dremove" data-i="'+i+'" aria-label="Leave out '+esc(o.name)+'">'+icon('cross')+'</button></div>';
   }).join('') || '<div class="empty-ideas">No other ideas to suggest. Add a few more in the Ideas tab.</div>';
   var n = draft.ids.length, btn = document.getElementById('draftaccept');
   btn.style.display = n ? '' : 'none';
@@ -1425,7 +1425,7 @@ function acceptDraft(){
   function planned(){
     closeDraft();
     confetti(true);
-    toast(ids.length === 1 ? 'Dinner added 🎉' : ids.length+' dinners planned 🎉');
+    toast(ids.length === 1 ? 'Dinner added' : ids.length+' dinners planned');
   }
   if (draft.mode === 'next'){
     var next = {};
@@ -1447,7 +1447,7 @@ var newEffort = 'quick';
 function renderIdeas(){
   var seg = '';
   EFFORTS.forEach(function(e){
-    seg += '<button data-eff="'+e+'" class="'+(newEffort===e?'on':'')+'">'+EFFORT_ICON[e]+' '+e+'</button>';
+    seg += '<button data-eff="'+e+'" class="'+(newEffort===e?'on':'')+'">'+EFFORT_LABEL[e]+'</button>';
   });
   document.getElementById('neweffort').innerHTML = seg;
 
@@ -1476,11 +1476,9 @@ function renderIdeas(){
   var html = '';
   shown.forEach(function(e){
     var o = e.idea;
-    var meta = [
-      byline(o.by),
-      EFFORT_ICON[o.effort||'standard'],
-      o.cooked ? 'cooked '+o.cooked+'× · '+agoLabel(o.last) : 'never cooked'
-    ].filter(Boolean).join(' · ');
+    var who = byline(o.by), eff = EFFORT_LABEL[o.effort||'standard'] || 'Standard';
+    var meta = (who ? who+', '+eff.toLowerCase() : eff)
+      + (o.cooked ? ', cooked '+agoLabel(o.last) : ', never cooked');
     var inWeek = planned[e.id];
     var rec = recipeOfIdea(o);
     html += '<div class="idea" data-id="'+e.id+'">'
@@ -1489,23 +1487,27 @@ function renderIdeas(){
       +   '<div class="body" data-act="toggle"><div class="name">'+(rec?icon('book')+' ':'')+esc(o.name)+'</div><div class="meta">'+meta+'</div></div>'
       +   '<div class="ideaacts">'
       +     (inWeek
-              ? '<button class="planbtn" disabled>planned</button>'
-              : '<button class="planbtn" data-act="plan" '+(canPlan?'':'disabled')+'>+ this week</button>')
+              ? '<button class="planbtn" disabled>'+icon('check')+'Planned</button>'
+              : '<button class="planbtn" data-act="plan" '+(canPlan?'':'disabled')+'>+ Plan</button>')
       +   '</div>'
       + '</div>'
       + '<div class="ideaedit">'
+      +   '<div class="fieldlab">Name'+(o.cooked ? ' (cooked '+o.cooked+' time'+(o.cooked > 1 ? 's' : '')+')' : '')+'</div>'
       +   '<input type="text" class="e-name" value="'+esc(o.name)+'" maxlength="40">'
       /* ingredients live on the recipe when there is one, so they can't drift */
       +   (rec
-            ? '<div class="fieldlab">INGREDIENTS — FROM THE RECIPE</div>'
+            ? '<div class="fieldlab">Ingredients, from the recipe</div>'
               + '<div class="inglist'+(rec.ings?'':' none')+'">'+esc(rec.ings || 'None listed yet')+'</div>'
-              + '<div class="linkline"><button class="linkbtn" data-act="viewrecipe">'+icon('book')+'Edit in recipe →</button></div>'
+              + '<div class="linkline"><button class="linkbtn" data-act="viewrecipe">'+icon('book')+'Edit in recipe</button></div>'
             : '<div class="linkline"><button class="linkbtn" data-act="promote">'+icon('book')+'Promote to recipe</button></div>')
       +   '<div class="editrow"><button class="delbtn" data-act="del">Delete</button>'
       +   '<button class="savebtn" data-act="save">Save</button></div>'
       + '</div></div>';
   });
-  var emptyMsg = q ? 'No ideas match "'+esc(q)+'".' : 'No ideas yet. Add the first one below.';
+  document.getElementById('ideasearchbox').style.display = list.length ? '' : 'none';
+  document.querySelector('#view-ideas .weekhead .openadd').style.display = list.length ? '' : 'none';
+  var emptyMsg = q ? 'No ideas match "'+esc(q)+'".'
+    : 'No ideas yet. Start with a few dinners you both like.<br><button class="openadd" data-sheet="idea-overlay">Add your first idea</button>';
   document.getElementById('ideas').innerHTML = html || '<div class="empty-ideas">'+emptyMsg+'</div>';
 
   Object.keys(openEdits).forEach(function(id){
@@ -1570,7 +1572,7 @@ function renderRecipes(){
   if (recipeFilter && !counts[recipeFilter]) recipeFilter = '';   // last one of a source deleted
   var chips = '';
   if (list.length){
-    chips = '<button class="chip '+(recipeFilter===''?'on':'')+'" data-src="">all '+list.length+'</button>';
+    chips = '<button class="chip '+(recipeFilter===''?'on':'')+'" data-src="">All '+list.length+'</button>';
     SOURCES.forEach(function(src){
       if (!counts[src.key]) return;
       chips += '<button class="chip '+(recipeFilter===src.key?'on':'')+'" data-src="'+src.key+'">'
@@ -1599,10 +1601,10 @@ function renderRecipes(){
     var iid = ideaIdForRecipe(e.id);
     var nIngs = (r.ings||'').split('\n').filter(function(l){ return l.trim(); }).length;
     var meta = [
+      byline(r.by),
       esc(sm.full),
-      nIngs ? nIngs+' ingredient'+(nIngs>1?'s':'') : 'no ingredients yet',
-      byline(r.by)
-    ].filter(Boolean).join(' · ');
+      nIngs ? '' : 'no ingredients yet'
+    ].filter(Boolean).join(', ');
     var inWeek = iid && planned[iid];
     var opts = '';
     SOURCES.forEach(function(src){
@@ -1610,34 +1612,36 @@ function renderRecipes(){
     });
     html += '<div class="recipe" data-id="'+e.id+'">'
       + '<div class="reciperow">'
-      +   '<div class="emoji">'+esc(r.emoji||'\U0001F37D️')+'</div>'
+      +   '<div class="emoji">'+esc(r.emoji||'🍽️')+'</div>'
       +   '<div class="body" data-act="rtoggle"><div class="name">'+esc(r.name)+'</div><div class="meta">'+meta+'</div></div>'
       +   '<div class="recipeacts">'
-      +     (url ? '<a class="openbtn" href="'+esc(url)+'" target="_blank" rel="noopener">Open ↗</a>' : '')
+      +     (url ? '<a class="openbtn" href="'+esc(url)+'" target="_blank" rel="noopener">Open</a>' : '')
       +     (inWeek
-              ? '<button class="planbtn" disabled>planned</button>'
-              : '<button class="planbtn" data-act="rplan" '+(canPlan?'':'disabled')+'>+ this week</button>')
+              ? '<button class="planbtn" disabled>'+icon('check')+'Planned</button>'
+              : '<button class="planbtn" data-act="rplan" '+(canPlan?'':'disabled')+'>+ Plan</button>')
       +   '</div>'
       + '</div>'
       + '<div class="recipeedit">'
-      +   '<div class="fieldlab">NAME</div>'
+      +   '<div class="fieldlab">Name</div>'
       +   '<input type="text" class="e-name" value="'+esc(r.name)+'" maxlength="40">'
-      +   '<div class="fieldlab">LINK</div>'
+      +   '<div class="fieldlab">Link</div>'
       +   '<input type="text" class="e-url" value="'+esc(r.url||'')+'" placeholder="https://..." autocapitalize="off" spellcheck="false">'
-      +   '<div class="fieldlab">SOURCE</div>'
+      +   '<div class="fieldlab">Source</div>'
       +   '<select class="e-src">'+opts+'</select>'
-      +   '<div class="fieldlab">INGREDIENTS — ONE PER LINE</div>'
+      +   '<div class="fieldlab">Ingredients, one per line</div>'
       +   '<textarea class="e-ings">'+esc(r.ings||'')+'</textarea>'
-      +   '<div class="fieldlab">NOTES</div>'
+      +   '<div class="fieldlab">Notes</div>'
       +   '<input type="text" class="e-notes" value="'+esc(r.notes||'')+'" maxlength="80" placeholder="e.g. double the sauce">'
-      +   '<div class="fieldlab">SERVES</div>'
+      +   '<div class="fieldlab">Serves</div>'
       +   '<input type="text" class="e-serves" value="'+esc(r.serves||'')+'" maxlength="2" inputmode="numeric">'
       +   '<div class="editrow"><button class="delbtn" data-act="rdel">Delete</button>'
       +   '<button class="savebtn" data-act="rsave">Save</button></div>'
       + '</div></div>';
   });
+  document.getElementById('recipesearchbox').style.display = list.length ? '' : 'none';
+  document.querySelector('#view-recipes .weekhead .openadd').style.display = list.length ? '' : 'none';
   var emptyMsg = !list.length
-    ? 'No recipes yet. Paste a link from one of your regulars above.'
+    ? 'No recipes yet. Paste a link from one of your regulars.<br><button class="openadd" data-sheet="recipe-overlay">Add your first recipe</button>'
     : (q ? 'No recipes match "'+esc(q)+'".' : 'Nothing from that source yet.');
   document.getElementById('recipes').innerHTML = html || '<div class="empty-ideas">'+emptyMsg+'</div>';
 
@@ -1676,7 +1680,7 @@ function addRecipe(){
   if (!name){ nameEl.focus(); toast('Give it a name'); return; }
 
   var dupe = findRecipeByName(name);
-  if (dupe){ toast(name+' is already in your library'); jumpToRecipe(dupe); return; }
+  if (dupe){ closeSheets(); toast(name+' is already in your library'); jumpToRecipe(dupe); return; }
 
   var ings = ingsEl.value.replace(/\s+$/,'');
   var rid = uid(), now = Date.now(), emoji = pickEmoji(name);
@@ -1702,7 +1706,8 @@ function addRecipe(){
   if (!Store.patch(patch)) return;
   urlEl.value=''; nameEl.value=''; ingsEl.value='';
   document.getElementById('srcbadge').classList.remove('show');
-  toast(adopted ? 'Linked to your existing idea ✓' : 'Added '+name);
+  closeSheets();
+  toast(adopted ? 'Linked to your existing idea' : 'Added '+name);
 }
 
 /* Counts are worked out once the tick has landed, so a quick cook-then-undo
@@ -1720,7 +1725,25 @@ function tallyCooked(ideaId, by, last){
   if (Object.keys(patch).length) Store.patch(patch);
 }
 
+/* ---------- add sheets ---------- */
+function openSheet(id){
+  document.getElementById(id).classList.add('show');
+  if (id === 'idea-overlay') document.getElementById('newname').focus();
+}
+function closeSheets(){
+  ['idea-overlay','recipe-overlay'].forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+}
+
 /* ---------- events ---------- */
+document.querySelector('main').addEventListener('click', function(ev){
+  var b = ev.target.closest('[data-sheet]');
+  if (b) openSheet(b.dataset.sheet);
+});
+['idea-overlay','recipe-overlay'].forEach(function(id){
+  document.getElementById(id).addEventListener('click', function(ev){
+    if (ev.target === this || ev.target.closest('[data-act="closesheet"]')) closeSheets();
+  });
+});
 document.querySelector('nav').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-tab]');
   if (b) document.body.dataset.tab = b.dataset.tab;
@@ -1745,7 +1768,7 @@ document.getElementById('view-week').addEventListener('click', function(ev){
     patch['week/slots/'+i+'/prevLast'] = (idea && idea.last) || 0;   // so an undo can put it back
     Store.patch(patch,function(){
       tallyCooked(cookedId, 1, Date.now());
-      confetti(false); toast('Cooked it! 🎉');
+      confetti(false); toast('Cooked it!');
     });
   }
   else if (act === 'uncook'){
@@ -1799,7 +1822,7 @@ document.getElementById('newurl').addEventListener('input', function(){
   var url = safeUrl(this.value);
   if (!url){ badge.classList.remove('show'); return; }
   var sm = sourceMeta(sourceFor(url));
-  badge.textContent = sm.key === 'other' ? '\U0001F517 Link added' : '✓ '+sm.full;
+  badge.textContent = sm.key === 'other' ? 'Link added' : 'From '+sm.full;
   badge.classList.add('show');
   var nameEl = document.getElementById('newrname');
   if (!nameEl.value.trim()){
@@ -1808,7 +1831,7 @@ document.getElementById('newurl').addEventListener('input', function(){
   }
 });
 document.getElementById('addrbtn').addEventListener('click', addRecipe);
-document.getElementById('view-recipes').addEventListener('keydown', function(ev){
+document.getElementById('recipe-overlay').addEventListener('keydown', function(ev){
   if (ev.key === 'Enter' && (ev.target.id === 'newurl' || ev.target.id === 'newrname')){
     ev.preventDefault();
     addRecipe();
@@ -1934,7 +1957,7 @@ document.getElementById('ideas').addEventListener('click', function(ev){
       ['ideas/'+id+'/recipeId']: prid
     })) return;
     jumpToRecipe(prid);
-    toast('In the library — add the link \U0001F4D6');
+    toast('In the library. Add the link next.');
   }
   else if (act === 'del'){
     if (!confirm('Delete this idea?')) return;
@@ -2032,6 +2055,7 @@ document.addEventListener('visibilitychange', function(){
 /* ---------- boot ---------- */
 function boot(){
   document.getElementById('newweekbtn').insertAdjacentHTML('afterbegin', icon('again'));
+  ['ideasearchbox','recipesearchbox'].forEach(function(id){ document.getElementById(id).insertAdjacentHTML('afterbegin', icon('search')); });
   if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
       swReg = reg;
