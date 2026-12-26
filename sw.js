@@ -1,5 +1,6 @@
 /* Nomi service worker — offline shell so the plan opens in the supermarket */
-var VERSION = 'dw-v18';
+var VERSION = 'dw-v19';
+var WAIT_MS = 2500;
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'firebase-config.js', 'icon-180.png', 'icon-512.png'];
 
 self.addEventListener('install', function (e) {
@@ -33,19 +34,25 @@ self.addEventListener('fetch', function (e) {
   // a ten-minute-old shell and a fresh deploy would look like it never shipped.
   if (url.origin === location.origin) {
     var fresh = new Request(e.request.url, { cache: 'no-store', credentials: 'same-origin' });
-    e.respondWith(
-      fetch(fresh).then(function (res) {
-        if (res.ok) {
-          var copy = res.clone();
-          caches.open(VERSION).then(function (c) { c.put(e.request, copy); });
-        }
-        return res;
-      }).catch(function () {
-        return caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
-          return hit || caches.match('index.html');
-        });
-      })
-    );
+    var copyOf = function () { return caches.match(e.request, { ignoreSearch: true }); };
+    var saved = function () {
+      return copyOf().then(function (hit) { return hit || caches.match('index.html'); });
+    };
+    var net = fetch(fresh).then(function (res) {
+      if (res.status >= 500) throw new Error('server error');
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(VERSION).then(function (c) { c.put(e.request, copy); });
+      }
+      return res;
+    });
+    // One bar of signal is worse than none: a request can hang for a minute.
+    // After WAIT_MS open the saved copy; the fetch still finishes for next time.
+    var slow = new Promise(function (resolve) {
+      setTimeout(function () { copyOf().then(function (hit) { if (hit) resolve(hit); }); }, WAIT_MS);
+    });
+    e.respondWith(Promise.race([net.catch(saved), slow]));
+    e.waitUntil(net.catch(function () {}));
   }
   // Cross-origin (Firebase SDK): let the browser handle it normally.
 });
