@@ -27,11 +27,16 @@ planned, so the week is visible before the shop.
   link that opens the recipe in one tap.
 - **Plan our week** — drafts dinners for the empty slots. Swap or leave out any
   of them, then add them; nothing saves until you do. It skips anything from
-  the last three weeks, keeps at least half the week quick and one involved
-  meal at most. If only recent meals are left, it picks the one you had longest
+  the last three weeks. If only recent meals are left, it picks the one you had longest
   ago. Type what's on special ("pork, salmon") and meals with those words in
   their name or ingredients come first. At the weekend it plans next week by
   default, which clears this week's dinners off the plan.
+- **Swap** on a dinner suggests another in its place; ✕ takes it off the plan.
+- **Shop tab** — ingredients from the planned meals, then extras. Ticked items
+  drop to the end once you stop ticking.
+- Deleting, clearing and swapping happen straight away, with **Undo** for a few
+  seconds. Undo never overwrites a change made since on the other phone.
+- Open an idea or recipe to choose its picture.
 - **Recipes tab** — the library. Tap **Add recipe** and paste a link from RecipeTin Eats, Hot Thai
   Kitchen, Maangchi, My Korean Kitchen, Vicky Pham, Viet World Kitchen or
   Helen's Recipes and it works out the source and suggests a name; add the
@@ -94,6 +99,7 @@ Notes:
 
 - One static page: `index.html` (all CSS/JS inline), `sw.js` offline shell,
   `manifest.webmanifest` + icons for the home-screen install.
+- Ideas saved before v18 still carry an `effort` value; nothing reads it now.
 - Colour roles: `--action` red is the one main button on a screen, `--basil` green
   means done, everything else is quiet. Emoji are for food only.
 - No build step, no framework, no server. Firebase Realtime Database (compat
