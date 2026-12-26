@@ -41,14 +41,14 @@ input::placeholder,textarea::placeholder{color:var(--muted); opacity:1}
 input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-1px}
 
 /* buttons: one main (action), the rest quiet, the least important just text */
-.planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary,
+.planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary,.addmain,
 .pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,.openbtn,
 .rmbtn,.linkbtn,.delbtn,.newweekbtn,.clearlisttop,.draftcancel,.recipechip{
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:44px; border-radius:var(--r-ctl); padding:0 14px;
   font-size:14px; font-weight:600; white-space:nowrap; text-decoration:none;
 }
-.planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary{background:var(--action); color:#fff}
+.planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary,.addmain{background:var(--action); color:#fff}
 .pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,.openbtn{background:var(--quiet); color:var(--ink)}
 .rmbtn,.newweekbtn,.clearlisttop,.draftcancel{color:var(--muted)}
 .linkbtn,.recipechip{color:var(--denim)}
@@ -86,7 +86,7 @@ header{
 
 main{max-width:520px; margin:0 auto}
 .view{display:none; padding:4px 18px 24px}
-body[data-tab="week"] #view-week,
+body[data-tab="week"] #view-week, body[data-tab="shop"] #view-shop,
 body[data-tab="recipes"] #view-recipes, body[data-tab="ideas"] #view-ideas{display:block}
 h2{font-size:18px; font-weight:800; margin:0; letter-spacing:-.1px}
 h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; margin-left:4px}
@@ -113,8 +113,10 @@ h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; 
 .rmbtn{padding:0}
 @media (max-width:359px){ .slot .actions{padding-left:0} }
 .slot.done{background:var(--well); box-shadow:none}
+.slot.done{padding:4px 14px}
 .slot.done .name{color:var(--muted); font-weight:600}
-.slot.done .emoji{opacity:.5}
+.slot.done .emoji{opacity:.5; font-size:22px}
+.slotmain .rmitem{align-self:flex-start; margin:-8px -10px 0 0}
 .cookbtn.done{background:none; color:var(--basil); padding:0}
 .slot.empty{background:var(--well); box-shadow:none; padding:12px 14px 14px}
 .slot.empty .meta{margin:0 0 8px}
@@ -137,7 +139,9 @@ h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; 
 .draftmeal .rmitem{margin-right:-12px}
 
 /* shopping list: the whole row ticks */
-.shopcard{padding:6px 14px 14px}
+.shopcard{padding:6px 14px 8px}
+.shopcard:empty{display:none}
+.shopitem:last-child{border-bottom:none}
 .shopmeal{font-size:14px; font-weight:600; color:var(--muted); margin:14px 0 2px}
 .shopmeal:first-child{margin-top:8px}
 .shopitem{display:flex; align-items:center; border-bottom:1px solid var(--line)}
@@ -151,8 +155,8 @@ h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; 
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.7 4.7L19 7.5'/%3E%3C/svg%3E");
 }
 .shopitem.done label{text-decoration:line-through; color:var(--muted)}
-.extrarow{display:flex; gap:8px; margin-top:14px}
-.extrarow input[type=text]{flex:1; min-width:0}
+.extrarow{display:flex; gap:8px; margin-bottom:12px}
+.extrarow input[type=text]{flex:1; min-width:0; border-color:transparent; box-shadow:var(--shadow)}
 .rmitem{width:44px; height:44px; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; color:var(--muted); font-size:16px}
 .shopitem .rmitem{margin-right:-12px}
 
@@ -212,8 +216,8 @@ nav.tucked{
 @media (prefers-reduced-motion: reduce){ nav{transition:opacity .15s ease} nav.tucked{transform:translateX(-50%)} }
 nav button{
   display:flex; flex-direction:column; align-items:center; gap:2px;
-  min-width:84px; font-size:12px; font-weight:600; color:var(--muted);
-  border-radius:var(--r-pill); padding:7px 14px; white-space:nowrap;
+  min-width:78px; font-size:12px; font-weight:600; color:var(--muted);
+  border-radius:var(--r-pill); padding:7px 8px; white-space:nowrap;
 }
 .lineico{
   width:1.15em; height:1.15em; flex:0 0 auto;
@@ -226,23 +230,27 @@ nav button .ico{
   stroke-linecap:round; stroke-linejoin:round;
 }
 nav button .ico .acc{fill:currentColor; stroke:none; opacity:.35}
+@media (max-width:359px){ nav button{min-width:66px} }
 /* the active tab's accent warms up */
-body[data-tab="week"] nav .t-week .acc,
+body[data-tab="week"] nav .t-week .acc, body[data-tab="shop"] nav .t-shop .acc,
 body[data-tab="recipes"] nav .t-recipes .acc,
 body[data-tab="ideas"] nav .t-ideas .acc{fill:var(--tomato); opacity:1}
-body[data-tab="week"] nav .t-week,
+body[data-tab="week"] nav .t-week, body[data-tab="shop"] nav .t-shop,
 body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{color:var(--ink); background:var(--quiet)}
 
 /* overlays */
 .overlay{
   position:fixed; inset:0; z-index:50; background:rgba(59,43,27,.45);
-  display:none; align-items:flex-end; justify-content:center;
+  display:flex; align-items:flex-end; justify-content:center;
+  visibility:hidden; opacity:0; transition:opacity .2s ease, visibility 0s .24s;
 }
-.overlay.show{display:flex}
+.overlay.show{visibility:visible; opacity:1; transition:opacity .2s ease, visibility 0s}
 .sheet{
   background:var(--card); border-radius:var(--r-card) var(--r-card) 0 0; width:100%; max-width:520px;
   padding:22px 20px calc(16px + env(safe-area-inset-bottom)); text-align:center;
+  transform:translateY(100%); transition:transform .24s cubic-bezier(.3,.7,.3,1);
 }
+.overlay.show .sheet{transform:none}
 .sheet h3{margin:0 0 4px; font-size:18px; font-weight:800}
 .sheet p{margin:0 0 14px; color:var(--muted); font-size:14px}
 .sheetbtns{display:flex; flex-direction:column; gap:4px; margin-top:16px}
@@ -250,14 +258,38 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
 .whorow button{flex:1; min-height:64px; border-radius:var(--r-ctl); font-size:16px; font-weight:600; color:#fff}
 .who-mark{background:var(--denim)} .who-jenny{background:var(--plum)}
 
-/* up top, so it never covers a sheet's buttons */
+/* above the tab bar, or up top when a sheet has the bottom of the screen */
 #toast{
-  position:fixed; left:50%; transform:translateX(-50%); top:calc(60px + env(safe-area-inset-top));
-  background:var(--ink); color:var(--paper); font-weight:600; font-size:14px; text-align:center;
-  padding:11px 18px; border-radius:var(--r-pill); z-index:60; opacity:0; transition:opacity .25s;
+  position:fixed; left:50%; bottom:calc(92px + env(safe-area-inset-bottom)); transform:translate(-50%,8px);
+  display:flex; align-items:center; gap:4px;
+  background:var(--ink); color:var(--paper); font-weight:600; font-size:14px;
+  padding:11px 18px; border-radius:var(--r-pill); z-index:60; opacity:0; transition:opacity .2s, transform .2s;
   pointer-events:none; width:max-content; max-width:calc(100vw - 32px);
 }
-#toast.show{opacity:1}
+#toast.up{bottom:auto; top:calc(60px + env(safe-area-inset-top))}
+#toast.show{opacity:1; transform:translate(-50%,0)}
+#toast.acts{padding:0 4px 0 18px}
+#toast button{display:none; min-height:48px; padding:0 14px; font-weight:800; color:#FFD27A}
+#toast.acts button{display:block}
+#toast.acts.show{pointer-events:auto}
+/* choosing a meal's emoji: two rows, scrolls sideways */
+.emojirow{
+  display:grid; grid-auto-flow:column; grid-template-rows:44px 44px; grid-auto-columns:44px; gap:4px 9px;   /* the last one is cut off, so it looks scrollable */
+  overflow-x:auto; margin:0 -14px; padding:2px 14px 6px; scrollbar-width:none;
+}
+.emojirow::-webkit-scrollbar{display:none}
+.emojirow button{font-size:24px; border-radius:var(--r-ctl)}
+.emojirow button.on{background:var(--quiet)}
+
+/* movement: small, quick, and off for anyone who has asked for less */
+button,.openbtn,.recipechip{transition:transform .12s ease, opacity .12s ease}
+button:active,.openbtn:active{transform:scale(.96)}
+@keyframes tick{ 40%{transform:scale(1.25)} }
+.shopitem.just input{animation:tick .28s ease}
+@media (prefers-reduced-motion: reduce){
+  .sheet,.overlay,.overlay.show,#toast,button,.openbtn,.recipechip{transition:none}
+  .shopitem.just input{animation:none}
+}
 .confetti{position:fixed; z-index:70; width:10px; height:14px; border-radius:2px; pointer-events:none; top:0; left:0}
 </style>
 </head>
@@ -293,11 +325,16 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
     <button class="planweekbtn" data-act="planweek" id="planweekbtn" style="display:none">Plan our week</button>
     <button class="newweekbtn" data-act="newweek" id="newweekbtn">Start next week</button>
 
+  </section>
+
+  <section class="view" id="view-shop">
     <div class="weekhead">
       <h2>Shopping list <small id="shopcount"></small></h2>
       <button class="clearlisttop" id="clearlistbtn" data-act="clearlist" style="display:none">Clear list</button>
     </div>
+    <div class="extrarow"><input type="text" id="extrainput" placeholder="Add milk, bread..." maxlength="40" autocomplete="off"><button class="addmain" data-act="addextra">Add</button></div>
     <div class="shopcard" id="shopcard"></div>
+    <div class="empty-ideas" id="shopempty">Nothing on the list. Ingredients from planned meals show up here too.</div>
   </section>
 
   <section class="view" id="view-recipes">
@@ -330,6 +367,14 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
       <circle class="acc" cx="12" cy="15.4" r="1.5"/>
       <circle class="acc" cx="16" cy="15.4" r="1.5"/>
     </svg>Plan</button>
+  <button class="t-shop" data-tab="shop">
+    <!-- a basket -->
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3.4 10h17.2l-1.6 8.3a2.2 2.2 0 0 1-2.2 1.8H7.2A2.2 2.2 0 0 1 5 18.3L3.4 10Z"/>
+      <path d="M7.6 10l3-6M16.4 10l-3-6"/>
+      <circle class="acc" cx="9.5" cy="15" r="1.5"/>
+      <circle class="acc" cx="14.5" cy="15" r="1.5"/>
+    </svg>Shop</button>
   <button class="t-recipes" data-tab="recipes">
     <!-- open book, bookmarked -->
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
@@ -380,11 +425,20 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
     <h3>Add a meal idea</h3>
     <div class="fieldlab">Name</div>
     <input type="text" id="newname" placeholder="e.g. Butter chicken" maxlength="40" autocomplete="off">
-    <div class="fieldlab">How much work is it?</div>
-    <div class="seg" id="neweffort"></div>
     <div class="sheetbtns">
       <button class="primary" id="addbtn">Add idea</button>
       <button class="draftcancel" data-act="closesheet">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="nextweek-overlay">
+  <div class="sheet formsheet">
+    <h3>Start next week?</h3>
+    <p>This clears the dinners on the plan so you can plan the week ahead. Your ideas, recipes and shopping list stay.</p>
+    <div class="sheetbtns">
+      <button class="primary" id="nextweekgo">Start next week</button>
+      <button class="draftcancel" data-act="closesheet">Not now</button>
     </div>
   </div>
 </div>
@@ -424,9 +478,6 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
 'use strict';
 
 /* ---------- constants ---------- */
-var EFFORTS = ['quick','standard','involved'];
-var EFFORT_LABEL = { quick:'Quick', standard:'Standard', involved:'Involved' };
-var EFFORT_MIGRATE = { normal:'standard', fancy:'involved' };  // old labels -> renamed tiers
 var CONFETTI = ['#E14B32','#F0A62B','#2E7D46','#3E6FB0','#8A4E85','#B85C38'];
 var NAMES = { mark:'Mark', jenny:'Jenny' };
 
@@ -471,6 +522,7 @@ function icon(name){
 }
 
 var EMOJI_MAP = [
+  ['eggplant','🍆'],['cheeseburger','🍔'],
   ['bun cha','🍜'],['bun bo','🍜'],['pho','🍜'],['banh mi','🥖'],['banh xeo','🥞'],
   ['com tam','🍚'],['goi cuon','🥙'],['cha gio','🥟'],['nem','🥟'],['caramel','🍲'],
   ['bibimbap','🍚'],['bulgogi','🥩'],['galbi','🍖'],['kalbi','🍖'],['kimchi','🥬'],
@@ -490,8 +542,8 @@ var EMOJI_MAP = [
 ];
 
 var SEED_IDEAS = [
-  ['Spag bol','🍝','standard'], ['Tacos','🌮','quick'], ['Chicken stir fry','🥡','quick'],
-  ['Butter chicken','🍛','standard'], ['Salmon and veg','🐟','quick'], ['Homemade pizza','🍕','involved']
+  ['Spag bol','🍝'], ['Tacos','🌮'], ['Chicken stir fry','🥡'],
+  ['Butter chicken','🍛'], ['Salmon and veg','🐟'], ['Homemade pizza','🍕']
 ];
 
 /* ---------- state ---------- */
@@ -542,7 +594,7 @@ function nextPlanWeekKey(key){
 function seedState(){
   var ideas = {};
   SEED_IDEAS.forEach(function(s,i){
-    ideas['seed'+i] = { name:s[0], emoji:s[1], effort:s[2], ings:'', by:'wheel', at:Date.now(), cooked:0, last:0 };
+    ideas['seed'+i] = { name:s[0], emoji:s[1], ings:'', by:'wheel', at:Date.now(), cooked:0, last:0 };
   });
   return { ideas:ideas, week:freshWeek(), cooks:{key:monthKey(), count:0}, shop:{}, extras:{} };
 }
@@ -789,6 +841,34 @@ function initLocal(){
   return Promise.resolve();
 }
 
+/* ---------- undo ---------- */
+function valueAt(path){
+  var node = state, parts = path.split('/');
+  for (var i=0;i<parts.length;i++){
+    if (node === null || typeof node !== 'object') return null;
+    node = node[parts[i]];
+  }
+  return node === undefined ? null : node;
+}
+/* Call before patching. The function it returns puts back only what is still
+   as this patch left it, so an undo can't overwrite the other phone. */
+function undoable(patch){
+  var before = {}, key = week().key;
+  Object.keys(patch).forEach(function(p){ before[p] = JSON.parse(JSON.stringify(valueAt(p))); });
+  return function(){
+    var back = {};
+    Object.keys(before).forEach(function(p){
+      var parts = p.split('/'), inWeek = parts[0] === 'week';
+      if (!sameValue(valueAt(p),patch[p])) return;
+      if (inWeek && week().key !== key) return;                // that week has gone
+      if (!inWeek && parts.length > 2 && valueAt(parts[0]+'/'+parts[1]) === null) return;   // its meal has gone
+      back[p] = before[p];
+    });
+    if (!Object.keys(back).length){ toast('Too late to undo, it has changed since'); return false; }
+    return Store.patch(back);
+  };
+}
+
 /* ---------- shopping ticks ---------- */
 /* A tick belongs to the ingredient's own words, not its line number, so adding
    or reordering lines can't move it onto something you haven't bought. */
@@ -880,36 +960,27 @@ function specialFor(id, specials){
   }
   return '';
 }
-function effortOf(id){ var o = ideas()[id]; return (o && o.effort) || 'standard'; }
-
 /* One meal to sit alongside `chosen`. In order: nothing from the last three
-   weeks, one involved meal at most, what's on special, half the week quick,
-   then whatever has waited longest (with some luck, so drafts vary). Once only
-   recent meals are left, the one you had longest ago. */
+   weeks, what's on special, then whatever has waited longest (with some luck,
+   so drafts vary). Once only recent meals are left, the one you had longest ago. */
 function pickMeal(chosen, skip, specials, thisWeek){
-  var now = Date.now(), quick = 0, involved = 0;
-  chosen.forEach(function(id){
-    if (effortOf(id) === 'quick') quick++;
-    if (effortOf(id) === 'involved') involved++;
-  });
+  var now = Date.now();
   var pool = Object.keys(ideas()).filter(function(id){
     return chosen.indexOf(id) === -1 && !skip[id];
   }).map(function(id){
-    var eaten = thisWeek[id] ? now : lastEaten(id), effort = effortOf(id);
+    var eaten = thisWeek[id] ? now : lastEaten(id);
     var weeks = eaten ? Math.min(12, (now-eaten)/(7*DAY_MS)) : 8;
     return {
       id: id, eaten: eaten,
       recent: eaten && now-eaten < REPEAT_DAYS*DAY_MS ? 1 : 0,
-      tooMuch: effort === 'involved' && involved ? 1 : 0,
       dear: specialFor(id,specials) ? 0 : 1,
-      slow: quick < MAX_SLOTS/2 && effort !== 'quick' ? 1 : 0,
       wait: weeks + Math.random()*6
     };
   });
   pool.sort(function(a,b){
     if (a.recent !== b.recent) return a.recent - b.recent;
     if (a.recent) return a.eaten - b.eaten;
-    return (a.tooMuch-b.tooMuch) || (a.dear-b.dear) || (a.slow-b.slow) || (b.wait-a.wait);
+    return (a.dear-b.dear) || (b.wait-a.wait);
   });
   return pool.length ? pool[0].id : null;
 }
@@ -1029,11 +1100,32 @@ function titleCaseName(name){
   }).join(' ');
 }
 
+/* From the start of a word, so "veggie" isn't an egg. */
 function pickEmoji(name){
-  var n = name.toLowerCase();
-  for (var i=0;i<EMOJI_MAP.length;i++){ if (n.indexOf(EMOJI_MAP[i][0]) !== -1) return EMOJI_MAP[i][1]; }
+  var n = ' '+name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  for (var i=0;i<EMOJI_MAP.length;i++){ if (n.indexOf(' '+EMOJI_MAP[i][0]) !== -1) return EMOJI_MAP[i][1]; }
   return '🍽️';
 }
+var EMOJI_EXTRA = ['🍽️','🍆','🥑','🍅','🌽','🥕','🍄','🧄','🦐','🦑','🦀','🍱','🍥','🥠','🫕','🥫','🍞','🥐','🧇','🍟','🍰','🍎'];
+function emojiChoices(current){
+  var out = [current];
+  EMOJI_MAP.map(function(m){ return m[1]; }).concat(EMOJI_EXTRA).forEach(function(e){ if (out.indexOf(e) === -1) out.push(e); });
+  return out;
+}
+function emojiRow(current){
+  return '<div class="fieldlab">Picture</div><div class="emojirow">' + emojiChoices(current||'🍽️').map(function(e,i){
+    return '<button data-act="emoji" data-emoji="'+e+'"'+(i ? '' : ' class="on" aria-pressed="true"')+'>'+e+'</button>';
+  }).join('') + '</div>';
+}
+/* A chosen emoji is marked, so renaming the meal won't guess over it. An idea
+   and its recipe are the same meal and always change together. */
+function setEmoji(ideaId, recipeId, emoji){
+  var patch = {};
+  if (ideaId && ideas()[ideaId]){ patch['ideas/'+ideaId+'/emoji'] = emoji; patch['ideas/'+ideaId+'/emojiSet'] = true; }
+  if (recipeId && recipes()[recipeId]){ patch['recipes/'+recipeId+'/emoji'] = emoji; patch['recipes/'+recipeId+'/emojiSet'] = true; }
+  if (Object.keys(patch).length) Store.patch(patch);
+}
+function emojiFor(o, name){ return o && o.emojiSet && o.emoji ? o.emoji : pickEmoji(name); }
 function agoLabel(ts){
   if (!ts) return 'never cooked';
   var days = Math.floor((Date.now()-ts)/86400000);
@@ -1124,12 +1216,25 @@ function jumpToRecipe(rid){
 }
 
 var toastTimer = null;
-function toast(msg){
+function toast(msg, undo){
   var t = document.getElementById('toast');
   t.textContent = msg;
+  t.classList.toggle('up', !!document.querySelector('.overlay.show'));
+  t.classList.toggle('acts', !!undo);
+  if (undo){
+    var b = document.createElement('button');
+    b.textContent = 'Undo';
+    b.addEventListener('click', function(){ t.classList.remove('show'); undo(); });
+    t.appendChild(b);
+  }
   t.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, undo ? 6000 : 2200);
+}
+/* Do it now, offer Undo after, rather than asking first. */
+function patchWithUndo(patch, msg){
+  var undo = undoable(patch);
+  return Store.patch(patch, function(){ toast(msg, undo); });
 }
 function confetti(big){
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1152,24 +1257,8 @@ function confetti(big){
 }
 
 /* ---------- migrations ---------- */
-function migrateEfforts(){
-  if (Store.mode !== 'local' && !Store.authoritative) return;
-  if (!state || !state.ideas) return;
-  var patch = {}, changed = false;
-  Object.keys(state.ideas).forEach(function(id){
-    var idea = state.ideas[id];
-    var mapped = idea && EFFORT_MIGRATE[idea.effort];
-    if (mapped){
-      idea.effort = mapped;   // old runs (this render) see the fix immediately
-      patch['ideas/'+id+'/effort'] = mapped;
-      changed = true;
-    }
-  });
-  if (changed) Store.patch(patch);
-}
-
-/* Names typed before the app started standardising them. Runs on render like
-   the effort migration; once through, it finds nothing to do. */
+/* Names typed before the app started standardising them. Runs on every
+   render; once through, it finds nothing to do. */
 function migrateNames(){
   if (Store.mode !== 'local' && !Store.authoritative) return;
   if (!state) return;
@@ -1193,19 +1282,13 @@ function migrateNames(){
 /* ---------- render ---------- */
 function render(){
   if (!state) return;
-  migrateEfforts();
   migrateNames();
-  renderWeek(); renderRecipes(); renderIdeas();
+  renderWeek(); renderShop(); renderRecipes(); renderIdeas();
   if (draft && !draft.saving) renderDraft();
 }
 
 function renderWeek(){
   var w = week();
-
-  /* a sync update from the other phone mustn't wipe half-typed extras */
-  var exEl = document.getElementById('extrainput');
-  var exVal = exEl ? exEl.value : '';
-  var exFocus = exEl && document.activeElement === exEl;
 
   document.getElementById('weektitle').innerHTML = weekTitle(w.key)+' <small>'+weekDates(w.key)+'</small>';
 
@@ -1216,20 +1299,24 @@ function renderWeek(){
   for (var i=0;i<shown;i++){
     var s = slot(i);
     var idea = s && s.ideaId ? ideas()[s.ideaId] : null;
-    if (idea){
+    if (idea && s.cooked){
+      html += '<div class="slot done" data-i="'+i+'"><div class="slotmain"><div class="emoji">'+esc(idea.emoji)+'</div>'
+        + '<div class="body"><div class="name">'+esc(idea.name)+'</div></div>'
+        + '<button class="cookbtn done" data-act="uncook" data-i="'+i+'" title="Tap to undo">'+icon('check')+'Cooked</button>'
+        + '</div></div>';
+    } else if (idea){
       /* one tap from tonight's dinner to the method on the source site */
       var rc = recipeOfIdea(idea), rcUrl = rc ? safeUrl(rc.url) : '';
-      html += '<div class="slot'+(s.cooked?' done':'')+'" data-i="'+i+'">'
+      html += '<div class="slot" data-i="'+i+'">'
         + '<div class="slotmain"><div class="emoji">'+esc(idea.emoji)+'</div>'
         + '<div class="body"><div class="name">'+esc(idea.name)+'</div>'
         +   (byline(idea.by) ? '<div class="meta">'+byline(idea.by)+'</div>' : '')
-        + '</div></div>'
+        + '</div>'
+        + '<button class="rmitem" data-act="remove" data-i="'+i+'" aria-label="Take '+esc(idea.name)+' off the plan">'+icon('cross')+'</button></div>'
         + '<div class="actions">'
         +   (rcUrl ? '<a class="recipechip" href="'+esc(rcUrl)+'" target="_blank" rel="noopener">'+icon('book')+esc(sourceMeta(rc.source||'other').label)+'</a>' : '')
-        +   '<button class="rmbtn" data-act="remove" data-i="'+i+'">Swap out</button>'
-        +   (s.cooked
-              ? '<button class="cookbtn done" data-act="uncook" data-i="'+i+'" title="Tap to undo">'+icon('check')+'Cooked</button>'
-              : '<button class="cookbtn" data-act="cook" data-i="'+i+'">Cooked it</button>')
+        +   '<button class="rmbtn" data-act="swap" data-i="'+i+'">Swap</button>'
+        +   '<button class="cookbtn" data-act="cook" data-i="'+i+'">Cooked it</button>'
         + '</div></div>';
     } else {
       html += '<div class="slot empty" data-i="'+i+'">'
@@ -1245,42 +1332,51 @@ function renderWeek(){
   planBtn.style.display = (nextEmpty() !== -1 || canDraftNext()) ? '' : 'none';
   planBtn.textContent = canDraftNext() ? 'Plan next week' : 'Plan our week';
 
-  /* shop list */
-  var items = [], done = 0;
+}
+
+/* ---------- shopping list ---------- */
+/* A ticked row stays put until you've stopped ticking, then drops to the end,
+   so the list never moves under your finger. */
+var settling = {}, justTicked = '', settleTimer = null;
+function settle(id){
+  settling[id] = true;
+  justTicked = id;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(function(){ settling = {}; justTicked = ''; renderShop(); }, 1200);
+}
+function shopRow(it){
+  return '<div class="shopitem'+(it.ck?' done':'')+(it.id === justTicked?' just':'')+'"><label>'
+    + '<input type="checkbox" data-act="'+it.act+'" data-key="'+it.key+'" '+(it.ck?'checked':'')+'><span>'+esc(it.label)+'</span></label>'
+    + (it.act === 'extrack' ? '<button class="rmitem" data-act="rmextra" data-key="'+it.key+'" aria-label="Remove '+esc(it.label)+'">'+icon('cross')+'</button>' : '')
+    + '</div>';
+}
+function renderShop(){
+  /* the planned meals are what the shop is for; extras follow */
+  var ex = extras(), groups = [];
   for (var j=0;j<MAX_SLOTS;j++){
-    var sj = slot(j);
-    var ij = sj && sj.ideaId ? ideas()[sj.ideaId] : null;
-    if (!ij || !ij.ings) continue;
-    var lines = shopLines(sj.ideaId, ij.ings);
-    if (!lines.length) continue;
-    items.push({ meal: ij.emoji+' '+ij.name, lines: lines });
+    var sj = slot(j), ij = sj && sj.ideaId ? ideas()[sj.ideaId] : null;
+    if (ij) groups.push({ title: ij.emoji+' '+ij.name, rows: shopLines(sj.ideaId, ij.ings).map(function(l){
+      return { act:'shopck', key:l.key, label:l.label, ck:!!shop()[l.key] };
+    }) });
   }
-  var ex = extras();
-  var shopHtml = '';
-  items.forEach(function(grp){
-    shopHtml += '<div class="shopmeal">'+esc(grp.meal)+'</div>';
-    grp.lines.forEach(function(it){
-      var ck = !!shop()[it.key]; if (ck) done++;
-      shopHtml += '<div class="shopitem'+(ck?' done':'')+'"><label><input type="checkbox" data-act="shopck" data-key="'+it.key+'" '+(ck?'checked':'')+'><span>'+esc(it.label)+'</span></label></div>';
+  groups.push({ title:'Extras', rows: Object.keys(ex).reverse().map(function(k){
+    return { act:'extrack', key:k, label:ex[k].name, ck:!!ex[k].done };
+  }) });
+  var html = '', trolley = '', total = 0, done = 0;
+  groups.forEach(function(g){
+    var rows = '';
+    g.rows.forEach(function(it){
+      it.id = it.act+':'+it.key;
+      total++;
+      if (it.ck) done++;
+      if (it.ck && !settling[it.id]) trolley += shopRow(it); else rows += shopRow(it);
     });
+    if (rows) html += '<div class="shopmeal">'+esc(g.title)+'</div>'+rows;
   });
-  var exKeys = Object.keys(ex);
-  if (exKeys.length){
-    shopHtml += '<div class="shopmeal">Extras</div>';
-    exKeys.forEach(function(k){
-      var it = ex[k]; var ck = !!it.done; if (ck) done++;
-      shopHtml += '<div class="shopitem'+(ck?' done':'')+'"><label><input type="checkbox" data-act="extrack" data-key="'+k+'" '+(ck?'checked':'')+'><span>'+esc(it.name)+'</span></label><button class="rmitem" data-act="rmextra" data-key="'+k+'" aria-label="Remove '+esc(it.name)+'">'+icon('cross')+'</button></div>';
-    });
-  }
-  var hasAny = items.length || exKeys.length;
-  shopHtml += '<div class="extrarow"><input type="text" id="extrainput" placeholder="Add milk, bread..." maxlength="40"><button class="addextra" data-act="addextra">Add</button></div>';
-  document.getElementById('shopcard').innerHTML = shopHtml;
-  var clearBtn = document.getElementById('clearlistbtn');
-  if (clearBtn) clearBtn.style.display = hasAny ? '' : 'none';
-  var exEl2 = document.getElementById('extrainput');
-  if (exEl2 && exVal) exEl2.value = exVal;
-  if (exEl2 && exFocus) exEl2.focus();
-  var total = items.reduce(function(a,g){return a+g.lines.length;},0) + exKeys.length;
+  if (trolley) html += '<div class="shopmeal">In the trolley</div>'+trolley;
+  document.getElementById('shopcard').innerHTML = html;
+  document.getElementById('shopempty').style.display = total ? 'none' : '';
+  document.getElementById('clearlistbtn').style.display = total ? '' : 'none';
   document.getElementById('shopcount').textContent = total ? (done+' of '+total) : '';
 }
 
@@ -1300,7 +1396,7 @@ function lockIn(ideaId, slotIdx){
   Store.patch(patch,function(){
     confetti(wasLast);
     if (bonus) toast('That\'s the week planned!');
-    else toast((idea?idea.name:'Meal')+' → Meal '+(slotIdx+1));
+    else toast((idea?idea.name:'Meal')+' is on the plan');
   });
 }
 
@@ -1338,6 +1434,7 @@ function openDraft(){
   document.getElementById('specials').value = '';
   redraft();
   renderDraft();
+  document.getElementById('toast').classList.add('up');
   document.getElementById('draft-overlay').classList.add('show');
 }
 function closeDraft(){
@@ -1379,10 +1476,10 @@ function renderDraft(){
   document.getElementById('draftnote').textContent = missing.length ? 'No saved meals mention '+missing.join(' or ')+'.' : '';
 
   document.getElementById('draftlist').innerHTML = draft.ids.map(function(id,i){
-    var o = ideas()[id], why = whyMeal(id,specials);
+    var o = ideas()[id];
     return '<div class="draftmeal"><div class="emoji">'+esc(o.emoji)+'</div>'
       + '<div class="body"><div class="name">'+esc(o.name)+'</div>'
-      + '<div class="meta">'+(EFFORT_LABEL[effortOf(id)]||'Standard')+', '+esc(why.charAt(0).toLowerCase()+why.slice(1))+'</div></div>'
+      + '<div class="meta">'+esc(whyMeal(id,specials))+'</div></div>'
       + '<button class="swapbtn" data-act="dswap" data-i="'+i+'">Swap</button>'
       + '<button class="rmitem" data-act="dremove" data-i="'+i+'" aria-label="Leave out '+esc(o.name)+'">'+icon('cross')+'</button></div>';
   }).join('') || '<div class="empty-ideas">No other ideas to suggest. Add a few more in the Ideas tab.</div>';
@@ -1443,14 +1540,7 @@ function acceptDraft(){
 }
 
 /* ---------- ideas ---------- */
-var newEffort = 'quick';
 function renderIdeas(){
-  var seg = '';
-  EFFORTS.forEach(function(e){
-    seg += '<button data-eff="'+e+'" class="'+(newEffort===e?'on':'')+'">'+EFFORT_LABEL[e]+'</button>';
-  });
-  document.getElementById('neweffort').innerHTML = seg;
-
   /* a sync update from the other phone mustn't close an open edit panel or wipe typing */
   var openEdits = {};
   document.querySelectorAll('#ideas .idea.open').forEach(function(c){
@@ -1476,9 +1566,8 @@ function renderIdeas(){
   var html = '';
   shown.forEach(function(e){
     var o = e.idea;
-    var who = byline(o.by), eff = EFFORT_LABEL[o.effort||'standard'] || 'Standard';
-    var meta = (who ? who+', '+eff.toLowerCase() : eff)
-      + (o.cooked ? ', cooked '+agoLabel(o.last) : ', never cooked');
+    var who = byline(o.by), ate = o.cooked ? 'cooked '+agoLabel(o.last) : 'never cooked';
+    var meta = who ? who+', '+ate : ate.charAt(0).toUpperCase()+ate.slice(1);
     var inWeek = planned[e.id];
     var rec = recipeOfIdea(o);
     html += '<div class="idea" data-id="'+e.id+'">'
@@ -1494,6 +1583,7 @@ function renderIdeas(){
       + '<div class="ideaedit">'
       +   '<div class="fieldlab">Name'+(o.cooked ? ' (cooked '+o.cooked+' time'+(o.cooked > 1 ? 's' : '')+')' : '')+'</div>'
       +   '<input type="text" class="e-name" value="'+esc(o.name)+'" maxlength="40">'
+      +   emojiRow(o.emoji)
       /* ingredients live on the recipe when there is one, so they can't drift */
       +   (rec
             ? '<div class="fieldlab">Ingredients, from the recipe</div>'
@@ -1526,11 +1616,9 @@ function addIdea(){
   var nameEl = document.getElementById('newname');
   var name = titleCaseName(nameEl.value);
   if (!name){ nameEl.focus(); return; }
-  var effort = newEffort;
   var id = uid();
-  newEffort = 'quick';   // reset the picker back to quick once added
   if (!Store.patch({ ['ideas/'+id]: {
-    name:name, emoji:pickEmoji(name), effort:effort,
+    name:name, emoji:pickEmoji(name),
     by:user||'wheel', at:Date.now(), cooked:0, last:0
   }})) return;
   nameEl.value='';
@@ -1624,6 +1712,7 @@ function renderRecipes(){
       + '<div class="recipeedit">'
       +   '<div class="fieldlab">Name</div>'
       +   '<input type="text" class="e-name" value="'+esc(r.name)+'" maxlength="40">'
+      +   emojiRow(r.emoji)
       +   '<div class="fieldlab">Link</div>'
       +   '<input type="text" class="e-url" value="'+esc(r.url||'')+'" placeholder="https://..." autocapitalize="off" spellcheck="false">'
       +   '<div class="fieldlab">Source</div>'
@@ -1694,12 +1783,13 @@ function addRecipe(){
      mirrored so the shopping list, which only reads ideas, just works. */
   var iid = findFreeIdeaByName(name), adopted = !!iid;
   if (adopted){
+    if (ideas()[iid].emojiSet){ patch['recipes/'+rid].emoji = ideas()[iid].emoji; patch['recipes/'+rid].emojiSet = true; }
     patch['ideas/'+iid+'/recipeId'] = rid;
     patch['ideas/'+iid+'/ings'] = ings;
   } else {
     iid = uid();
     patch['ideas/'+iid] = {
-      name:name, emoji:emoji, effort:'standard', ings:ings,
+      name:name, emoji:emoji, ings:ings,
       by:user||'wheel', at:now, cooked:0, last:0, recipeId:rid
     };
   }
@@ -1725,21 +1815,24 @@ function tallyCooked(ideaId, by, last){
   if (Object.keys(patch).length) Store.patch(patch);
 }
 
-/* ---------- add sheets ---------- */
+/* ---------- simple sheets ---------- */
+var SHEETS = ['idea-overlay','recipe-overlay','nextweek-overlay'];
 function openSheet(id){
+  document.getElementById('toast').classList.add('up');   // clear of the sheet's buttons
   document.getElementById(id).classList.add('show');
   if (id === 'idea-overlay') document.getElementById('newname').focus();
 }
 function closeSheets(){
-  ['idea-overlay','recipe-overlay'].forEach(function(id){ document.getElementById(id).classList.remove('show'); });
+  SHEETS.forEach(function(id){ document.getElementById(id).classList.remove('show'); });
 }
 
 /* ---------- events ---------- */
+document.getElementById('nextweekgo').addEventListener('click', function(){ closeSheets(); startNextWeek(); });
 document.querySelector('main').addEventListener('click', function(ev){
   var b = ev.target.closest('[data-sheet]');
   if (b) openSheet(b.dataset.sheet);
 });
-['idea-overlay','recipe-overlay'].forEach(function(id){
+SHEETS.forEach(function(id){
   document.getElementById(id).addEventListener('click', function(ev){
     if (ev.target === this || ev.target.closest('[data-act="closesheet"]')) closeSheets();
   });
@@ -1754,8 +1847,7 @@ document.getElementById('view-week').addEventListener('click', function(ev){
   if (!b) return;
   var act = b.dataset.act, i = +b.dataset.i;
   if (act === 'newweek'){
-    if (!confirm('Start next week? This clears the current dinners and cooked ticks so you can plan the week ahead. Your idea bank, recipes and shopping list stay.')) return;
-    startNextWeek();
+    openSheet('nextweek-overlay');
   }
   else if (act === 'gopick'){ document.body.dataset.tab = 'ideas'; }
   else if (act === 'gorecipe'){ document.body.dataset.tab = 'recipes'; }
@@ -1779,41 +1871,62 @@ document.getElementById('view-week').addEventListener('click', function(ev){
     patch3['week/slots/'+i+'/prevLast'] = null;
     Store.patch(patch3,function(){ tallyCooked(undoneId, -1, prevLast); });
   }
-  else if (act === 'remove'){
-    Store.patch({ ['week/slots/'+i]: null });
-  }
-  else if (act === 'addextra'){
-    var inp = document.getElementById('extrainput');
-    var v = inp.value.trim(); if (!v) return;
-    /* clear before patching: patch re-renders synchronously and would carry the text over */
-    inp.value = '';
-    if (!Store.patch({ ['extras/'+uid()]: { name:v, done:false } })){
-      var cur = document.getElementById('extrainput');
-      if (cur) cur.value = v;
+  else if (act === 'remove' || act === 'swap'){
+    var s4 = slot(i), old = s4 && ideas()[s4.ideaId];
+    if (!old) return;
+    var patch4 = {};
+    if (act === 'remove'){
+      patch4['week/slots/'+i] = null;
+      patchWithUndo(patch4, 'Took '+old.name+' off the plan');
+      return;
     }
+    var now = plannedIds(), on = Object.keys(now);
+    var id = pickMeal(on, turnedDown, [], now);
+    if (!id){ turnedDown = {}; id = pickMeal(on, turnedDown, [], now); }   // been through them all
+    if (!id){ toast('No other ideas to swap in'); return; }
+    turnedDown[s4.ideaId] = true;
+    patch4['week/slots/'+i] = { ideaId:id, plannedAt:Date.now() };
+    clearTicks(id, patch4);
+    patchWithUndo(patch4, ideas()[id].name+' instead');
+  }
+});
+var turnedDown = {};   // meals swapped away since the app was opened
+
+/* ----- shop tab ----- */
+document.getElementById('view-shop').addEventListener('click', function(ev){
+  var b = ev.target.closest('button[data-act]');
+  if (!b) return;
+  var act = b.dataset.act;
+  if (act === 'addextra'){
+    var inp = document.getElementById('extrainput'), v = inp.value.trim();
+    if (v && Store.patch({ ['extras/'+uid()]: { name:v, done:false } })){ inp.value = ''; toast('Added '+v); }
+    inp.focus();
   }
   else if (act === 'rmextra'){
-    Store.patch({ ['extras/'+b.dataset.key]: null });
+    var it = extras()[b.dataset.key];
+    if (it) patchWithUndo({ ['extras/'+b.dataset.key]: null }, 'Removed '+it.name);
   }
   else if (act === 'clearlist'){
-    if (!confirm('Clear the whole shopping list?')) return;
-    Store.patch({ 'extras': null, 'shop': null });
+    /* item by item, so an undo sits alongside anything added since */
+    var patch = {};
+    Object.keys(extras()).forEach(function(k){ patch['extras/'+k] = null; });
+    Object.keys(shop()).forEach(function(k){ patch['shop/'+k] = null; });
+    if (Object.keys(patch).length) patchWithUndo(patch, 'List cleared');
+    else toast('These come from your planned meals');
   }
 });
-document.getElementById('view-week').addEventListener('keydown', function(ev){
-  if (ev.key === 'Enter' && ev.target.id === 'extrainput'){
-    var btn = document.querySelector('[data-act="addextra"]');
-    if (btn) btn.click();
-  }
+document.getElementById('extrainput').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter') document.querySelector('[data-act="addextra"]').click();
 });
-document.getElementById('view-week').addEventListener('change', function(ev){
+document.getElementById('view-shop').addEventListener('change', function(ev){
   var b = ev.target.closest('[data-act]');
   if (!b) return;
-  if (b.dataset.act === 'shopck'){
-    if (!Store.patch({ ['shop/'+b.dataset.key]: b.checked ? true : null })) b.checked = !b.checked;
-  } else if (b.dataset.act === 'extrack'){
-    if (!Store.patch({ ['extras/'+b.dataset.key+'/done']: b.checked })) b.checked = !b.checked;
-  }
+  var on = b.checked, key = b.dataset.key, patch = {};
+  if (b.dataset.act === 'shopck') patch['shop/'+key] = on ? true : null;
+  else if (b.dataset.act === 'extrack') patch['extras/'+key+'/done'] = on;
+  else return;
+  if (on && Store.canWrite()) settle(b.dataset.act+':'+key);
+  if (!Store.patch(patch)) b.checked = !on;
 });
 
 /* ----- recipes tab ----- */
@@ -1852,6 +1965,7 @@ document.getElementById('recipes').addEventListener('click', function(ev){
   if (!b) return;
   var act = b.dataset.act;
   if (act === 'rtoggle'){ card.classList.toggle('open'); }
+  else if (act === 'emoji'){ setEmoji(ideaIdForRecipe(id), id, b.dataset.emoji); }
   else if (act === 'rplan'){
     if (!Store.canWrite()){ syncBlocked(); return; }
     if (week().key < weekKey()){ rolloverIfNeeded(); return; }
@@ -1863,8 +1977,8 @@ document.getElementById('recipes').addEventListener('click', function(ev){
       /* link lost (its idea was deleted) — rebuild one so the recipe stays plannable */
       iid = uid();
       Store.patch({ ['ideas/'+iid]: {
-        name:r.name, emoji:r.emoji||pickEmoji(r.name), effort:'standard', ings:r.ings||'',
-        by:user||'wheel', at:Date.now(), cooked:0, last:0, recipeId:id
+        name:r.name, emoji:r.emoji||pickEmoji(r.name), ings:r.ings||'',
+        by:user||'wheel', at:Date.now(), cooked:0, last:0, recipeId:id, emojiSet:!!r.emojiSet
       }});
     }
     lockIn(iid, idx);
@@ -1878,7 +1992,7 @@ document.getElementById('recipes').addEventListener('click', function(ev){
     var ings = card.querySelector('.e-ings').value.replace(/\s+$/,'');
     var patch = {};
     patch['recipes/'+id+'/name']   = name;
-    patch['recipes/'+id+'/emoji']  = pickEmoji(name);
+    patch['recipes/'+id+'/emoji']  = emojiFor(recipes()[id],name);
     patch['recipes/'+id+'/url']    = url;
     patch['recipes/'+id+'/source'] = card.querySelector('.e-src').value;
     patch['recipes/'+id+'/ings']   = ings;
@@ -1889,28 +2003,21 @@ document.getElementById('recipes').addEventListener('click', function(ev){
       /* same patch, so the idea's copy can never drift from the recipe */
       patch['ideas/'+liid+'/ings']  = ings;
       patch['ideas/'+liid+'/name']  = name;
-      patch['ideas/'+liid+'/emoji'] = pickEmoji(name);
+      patch['ideas/'+liid+'/emoji'] = emojiFor(recipes()[id],name);
     }
     if (!Store.patch(patch)) return;
     card.classList.remove('open');
     toast('Saved');
   }
   else if (act === 'rdel'){
-    if (!confirm('Delete this recipe? The meal stays in your idea bank.')) return;
     var patch2 = {};
     patch2['recipes/'+id] = null;
     var diid = ideaIdForRecipe(id);
     if (diid) patch2['ideas/'+diid+'/recipeId'] = null;
-    Store.patch(patch2);
+    patchWithUndo(patch2, 'Recipe deleted, the idea stays');
   }
 });
 
-document.getElementById('neweffort').addEventListener('click', function(ev){
-  var b = ev.target.closest('button[data-eff]');
-  if (!b) return;
-  newEffort = b.dataset.eff;
-  renderIdeas();
-});
 document.getElementById('ideasearch').addEventListener('input', renderIdeas);
 document.getElementById('addbtn').addEventListener('click', addIdea);
 document.getElementById('newname').addEventListener('keydown', function(ev){
@@ -1924,6 +2031,7 @@ document.getElementById('ideas').addEventListener('click', function(ev){
   if (!b) return;
   var act = b.dataset.act;
   if (act === 'toggle'){ card.classList.toggle('open'); }
+  else if (act === 'emoji'){ setEmoji(id, (ideas()[id]||{}).recipeId, b.dataset.emoji); }
   else if (act === 'plan'){
     var idx = nextEmpty();
     if (idx === -1) return;
@@ -1932,11 +2040,11 @@ document.getElementById('ideas').addEventListener('click', function(ev){
   else if (act === 'save'){
     var name = titleCaseName(card.querySelector('.e-name').value);
     if (!name) return;
-    var patch = { ['ideas/'+id+'/name']: name, ['ideas/'+id+'/emoji']: pickEmoji(name) };
+    var patch = { ['ideas/'+id+'/name']: name, ['ideas/'+id+'/emoji']: emojiFor(ideas()[id],name) };
     var rec = recipeOfIdea(ideas()[id]);
     if (rec){   // they're the same meal — keep the library in step
       patch['recipes/'+ideas()[id].recipeId+'/name'] = name;
-      patch['recipes/'+ideas()[id].recipeId+'/emoji'] = pickEmoji(name);
+      patch['recipes/'+ideas()[id].recipeId+'/emoji'] = emojiFor(ideas()[id],name);
     }
     if (!Store.patch(patch)) return;
     card.classList.remove('open');
@@ -1952,7 +2060,7 @@ document.getElementById('ideas').addEventListener('click', function(ev){
     if (!Store.patch({
       ['recipes/'+prid]: {
         name:po.name, emoji:po.emoji||pickEmoji(po.name), url:'', source:'other',
-        ings:po.ings||'', notes:'', serves:'', by:user||'wheel', at:Date.now()
+        ings:po.ings||'', notes:'', serves:'', by:user||'wheel', at:Date.now(), emojiSet:!!po.emojiSet
       },
       ['ideas/'+id+'/recipeId']: prid
     })) return;
@@ -1960,11 +2068,10 @@ document.getElementById('ideas').addEventListener('click', function(ev){
     toast('In the library. Add the link next.');
   }
   else if (act === 'del'){
-    if (!confirm('Delete this idea?')) return;
     var patch = {}; patch['ideas/'+id] = null;
     /* also clear it from any slot */
     for (var i=0;i<MAX_SLOTS;i++){ var s=slot(i); if (s && s.ideaId===id) patch['week/slots/'+i]=null; }
-    Store.patch(patch);
+    patchWithUndo(patch, 'Deleted '+ideas()[id].name);
   }
 });
 
