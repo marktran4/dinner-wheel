@@ -100,6 +100,27 @@ h2 small{font-weight:700; color:var(--muted); font-size:12px}
 }
 .newweekbtn:active{background:#F4E8C2}
 
+/* plan our week */
+.planweekbtn{
+  width:100%; margin:4px 0 8px; background:var(--basil); color:#fff;
+  font-weight:900; font-size:15px; border-radius:12px; padding:13px;
+}
+.sheet.draftsheet{max-height:88vh; max-height:88dvh; overflow-y:auto; text-align:left}
+.draftsheet .seg{display:flex; margin:0 0 12px}
+.draftsheet .seg button{flex:1}
+.specialsrow{display:flex; gap:8px}
+.specialsrow input{flex:1; min-width:0; border:1px solid var(--line); border-radius:10px; padding:9px 12px; background:#fff}
+.draftnote{font-size:12.5px; font-weight:700; color:var(--rust); margin:8px 0 0}
+.draftnote:empty{display:none}
+.draftmeal{display:flex; align-items:center; gap:10px; padding:11px 0; border-bottom:1px solid var(--line)}
+.draftmeal .emoji{font-size:26px; width:34px; text-align:center}
+.draftmeal .body{flex:1; min-width:0}
+.draftmeal .name{font-weight:900; font-size:15px}
+.draftmeal .meta{font-size:12px; color:var(--muted); font-weight:700; margin-top:1px}
+.swapbtn{background:#F4E8C2; font-weight:800; font-size:12px; border-radius:9px; padding:8px 12px}
+.draftsheet .sheetbtns{margin-top:16px}
+.draftcancel{color:var(--muted); font-weight:800; font-size:14px; padding:8px}
+
 /* shop list */
 .shopcard{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; box-shadow:var(--shadow)}
 .shopmeal{font-size:12px; font-weight:900; color:var(--muted); margin:10px 0 4px; text-transform:uppercase; letter-spacing:.5px}
@@ -302,6 +323,7 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
       <h2>This week's meal plan</h2>
     </div>
     <div id="slots"></div>
+    <button class="planweekbtn" data-act="planweek" id="planweekbtn" style="display:none">Plan our week</button>
     <button class="newweekbtn" data-act="newweek" id="newweekbtn">Start next week</button>
 
     <div class="weekhead">
@@ -375,6 +397,25 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
     <div class="whorow">
       <button class="who-mark" data-who="mark">Mark 🧑‍🍳</button>
       <button class="who-jenny" data-who="jenny">Jenny 👩‍🍳</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="draft-overlay">
+  <div class="sheet draftsheet">
+    <h3>Plan our week</h3>
+    <p id="draftintro"></p>
+    <div class="seg" id="draftmode"></div>
+    <div class="fieldlab">WHAT'S ON SPECIAL? (OPTIONAL)</div>
+    <div class="specialsrow">
+      <input type="text" id="specials" placeholder="e.g. pork, salmon" maxlength="80" autocomplete="off">
+      <button class="addextra" data-act="dspecials">Update</button>
+    </div>
+    <div class="draftnote" id="draftnote"></div>
+    <div id="draftlist"></div>
+    <div class="sheetbtns">
+      <button class="primary" data-act="daccept" id="draftaccept"></button>
+      <button class="draftcancel" data-act="dcancel">Not now</button>
     </div>
   </div>
 </div>
@@ -582,7 +623,9 @@ Store.canWrite = function(){
 
 /* Week edits compare the week the person actually saw with the server's week.
    A second phone can change it while this transaction is in flight; Firebase
-   then retries with that newer value and we decline the stale edit. */
+   then retries with that newer value and we decline the stale edit.
+   The edit shows on this phone straight away, so a second quick tap builds on
+   the first. If the server declines it, Firebase puts the screen back. */
 function patchCloudWeek(weekPatch, otherPatch, onCommit){
   var expected = JSON.parse(JSON.stringify(week()));
   if (!expected.key || expected.key < weekKey()){
@@ -609,7 +652,7 @@ function patchCloudWeek(weekPatch, otherPatch, onCommit){
       if (onCommit) onCommit();
       endWrite();
     }
-  },false);
+  },true);
   return true;
 }
 
@@ -755,6 +798,140 @@ function initLocal(){
   return Promise.resolve();
 }
 
+/* ---------- shopping ticks ---------- */
+/* A tick belongs to the ingredient's own words, not its line number, so adding
+   or reordering lines can't move it onto something you haven't bought. */
+function textKey(text){
+  var s = String(text).toLowerCase().replace(/\s+/g,' ').trim(), h = 5381;
+  for (var i=0;i<s.length;i++) h = ((h*33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+function shopLines(ideaId, ings){
+  var seen = {};
+  return String(ings||'').split('\n').map(function(l){ return l.trim(); }).filter(Boolean).map(function(label){
+    var k = textKey(label);
+    seen[k] = (seen[k]||0) + 1;    // "salt" listed twice gets two ticks
+    return { key: ideaId+'_'+k+(seen[k] > 1 ? '_'+seen[k] : ''), label: label };
+  });
+}
+/* A newly planned meal needs a fresh shop: forget ticks from the last time. */
+function clearTicks(ideaId, patch){
+  Object.keys(shop()).forEach(function(k){
+    if (k.indexOf(ideaId+'_') === 0) patch['shop/'+k] = null;
+  });
+}
+
+/* ---------- meal history ---------- */
+/* history/<monday>/<ideaId> = { at, cooked }. Written when a week is cleared.
+   A meal still on the plan by then counts as eaten, ticked or not; one that
+   was swapped out isn't there to be counted. */
+var HISTORY_WEEKS = 26, REPEAT_DAYS = 21, DAY_MS = 86400000;
+function mealHistory(){ return (state && state.history) || {}; }
+function dayOffset(key, days){
+  var d = new Date(key+'T12:00:00');
+  d.setDate(d.getDate()+days);
+  return d;
+}
+function archivePatch(oldWeek, nextWeek){
+  var patch = {}, today = weekKey();
+  if (!oldWeek || !oldWeek.key || oldWeek.key > today) return patch;   // a future week wasn't eaten
+  var kept = {}, nextSlots = (nextWeek && nextWeek.slots) || {}, oldSlots = oldWeek.slots || {};
+  for (var i=0;i<MAX_SLOTS;i++){ var n = nextSlots[String(i)]; if (n && n.ideaId) kept[n.ideaId] = true; }
+  var weekEnd = Math.min(Date.now(), dayOffset(oldWeek.key,6).getTime());
+  for (var j=0;j<MAX_SLOTS;j++){
+    var meal = oldSlots[String(j)], idea = meal && ideas()[meal.ideaId];
+    if (!idea || kept[meal.ideaId]) continue;
+    patch['history/'+oldWeek.key+'/'+meal.ideaId] =
+      { at: (meal.cooked && idea.last) || weekEnd, cooked: !!meal.cooked };
+  }
+  var oldest = weekKey(dayOffset(today, -7*HISTORY_WEEKS));
+  Object.keys(mealHistory()).forEach(function(k){ if (k < oldest) patch['history/'+k] = null; });
+  return patch;
+}
+function saveHistory(patch){
+  if (!Object.keys(patch).length) return;
+  beginWrite();
+  Store.ref.update(patch).catch(function(){ toast('Last week\'s meals did not save to history'); }).then(endWrite);
+}
+function lastEaten(id){
+  var idea = ideas()[id], hist = mealHistory(), at = (idea && idea.last) || 0;
+  Object.keys(hist).forEach(function(k){
+    var m = hist[k] && hist[k][id];
+    if (m && m.at > at) at = m.at;
+  });
+  return at;
+}
+
+/* ---------- drafting a week ---------- */
+function wordsOf(text){
+  return String(text==null?'':text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .replace(/đ/g,'d').split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(function(w){
+      if (w.length > 4 && /ies$/.test(w)) return w.slice(0,-3)+'y';
+      if (w.length > 4 && /oes$/.test(w)) return w.slice(0,-2);
+      return w.length > 3 && /[^s]s$/.test(w) ? w.slice(0,-1) : w;
+    });
+}
+/* "pork, salmon" -> two specials. Typed without commas, any one word will do. */
+function parseSpecials(text){
+  var parts = String(text||'').split(/[,;&\n]+|\sand\s/i).map(function(p){ return p.trim(); })
+    .filter(function(p){ return wordsOf(p).length; });
+  return parts.map(function(p){ return { label:p, words:wordsOf(p), loose:parts.length === 1 }; });
+}
+/* Whole words only, so "egg" doesn't pick up eggplant. */
+function specialFor(id, specials){
+  var idea = ideas()[id]; if (!idea) return '';
+  var have = {};
+  wordsOf(idea.name+' '+(idea.ings||'')).forEach(function(w){ have[w] = true; });
+  for (var i=0;i<specials.length;i++){
+    var sp = specials[i], hits = sp.words.filter(function(w){ return have[w]; });
+    if (hits.length === sp.words.length) return sp.label;
+    if (sp.loose && hits.length) return hits[0];
+  }
+  return '';
+}
+function effortOf(id){ var o = ideas()[id]; return (o && o.effort) || 'standard'; }
+
+/* One meal to sit alongside `chosen`. In order: nothing from the last three
+   weeks, one involved meal at most, what's on special, half the week quick,
+   then whatever has waited longest (with some luck, so drafts vary). Once only
+   recent meals are left, the one you had longest ago. */
+function pickMeal(chosen, skip, specials, thisWeek){
+  var now = Date.now(), quick = 0, involved = 0;
+  chosen.forEach(function(id){
+    if (effortOf(id) === 'quick') quick++;
+    if (effortOf(id) === 'involved') involved++;
+  });
+  var pool = Object.keys(ideas()).filter(function(id){
+    return chosen.indexOf(id) === -1 && !skip[id];
+  }).map(function(id){
+    var eaten = thisWeek[id] ? now : lastEaten(id), effort = effortOf(id);
+    var weeks = eaten ? Math.min(12, (now-eaten)/(7*DAY_MS)) : 8;
+    return {
+      id: id, eaten: eaten,
+      recent: eaten && now-eaten < REPEAT_DAYS*DAY_MS ? 1 : 0,
+      tooMuch: effort === 'involved' && involved ? 1 : 0,
+      dear: specialFor(id,specials) ? 0 : 1,
+      slow: quick < MAX_SLOTS/2 && effort !== 'quick' ? 1 : 0,
+      wait: weeks + Math.random()*6
+    };
+  });
+  pool.sort(function(a,b){
+    if (a.recent !== b.recent) return a.recent - b.recent;
+    if (a.recent) return a.eaten - b.eaten;
+    return (a.tooMuch-b.tooMuch) || (a.dear-b.dear) || (a.slow-b.slow) || (b.wait-a.wait);
+  });
+  return pool.length ? pool[0].id : null;
+}
+function draftMeals(count, planned, skip, specials, thisWeek){
+  var out = [];
+  while (out.length < count){
+    var id = pickMeal(planned.concat(out), skip, specials, thisWeek);
+    if (!id) break;
+    out.push(id);
+  }
+  return out;
+}
+
 /* ---------- week rollover ---------- */
 function rolledWeek(current, nowKey){
   if (!current || !current.key || current.key >= nowKey) return null;
@@ -784,12 +961,17 @@ function rolloverIfNeeded(){
     if (!Store.authoritative || !Store.connected || !Store.ref) return;
     rolling = true;
     beginWrite();
+    var before = null, after = null;
     Store.ref.child('week').transaction(function(current){
       /* This check runs again if another phone changes the week mid-flight. */
-      return rolledWeek(current,nowKey) || undefined;
-    },function(error){
+      after = rolledWeek(current,nowKey);
+      before = after ? JSON.parse(JSON.stringify(current)) : null;
+      return after || undefined;
+    },function(error,committed){
       rolling = false;
       if (error) toast('Week sync failed — please try again');
+      /* only the phone whose rollover landed writes the history */
+      if (committed && before) saveHistory(archivePatch(before,after));
       endWrite();
     },false);
     return;
@@ -797,26 +979,36 @@ function rolloverIfNeeded(){
   var next = rolledWeek(w,nowKey);
   if (!next) return;
   rolling = true;
-  Store.patch({ 'week': next });
+  Store.patch(Object.assign({ 'week': next }, archivePatch(w,next)));
   rolling = false;
 }
 
-function startNextWeek(){
+/* `slotsToPlan` and `onPlanned` come from an accepted draft; the plain button
+   passes neither and gets an empty week. */
+function startNextWeek(slotsToPlan, onPlanned){
+  var expected = JSON.parse(JSON.stringify(week()));
+  var target = nextPlanWeekKey(expected.key);
+  var next = freshWeekAt(target), after = {};
+  if (slotsToPlan){
+    next.slots = slotsToPlan;
+    if (Object.keys(slotsToPlan).length === MAX_SLOTS) next.bonus = true;
+    Object.keys(slotsToPlan).forEach(function(i){ clearTicks(slotsToPlan[i].ideaId, after); });
+  }
+  Object.assign(after, archivePatch(expected,next));
+  function done(){ if (onPlanned) onPlanned(); else toast('Fresh week — plan away 🗓️'); }
   if (Store.mode === 'local'){
-    Store.patch({ 'week': freshWeekAt(nextPlanWeekKey(week().key)) });
-    toast('Fresh week — plan away 🗓️');
+    Store.patch(Object.assign({ 'week': next }, after));
+    done();
     return;
   }
   if (!Store.authoritative || !Store.connected || !Store.ref){ syncBlocked(); return; }
-  var expected = JSON.parse(JSON.stringify(week()));
-  var target = nextPlanWeekKey(expected.key);
   beginWrite();
   Store.ref.child('week').transaction(function(current){
     if (!current || !sameValue(current,expected) || current.key >= target) return;
-    return freshWeekAt(target);
+    return next;
   },function(error,committed){
     if (error) toast('Sync failed — please try again');
-    else if (committed) toast('Fresh week — plan away 🗓️');
+    else if (committed){ saveHistory(after); done(); }
     else toast('The plan changed — check it before starting the next week');
     endWrite();
   },false);
@@ -1004,6 +1196,7 @@ function render(){
   migrateEfforts();
   migrateNames();
   renderWeek(); renderRecipes(); renderIdeas();
+  if (draft && !draft.saving) renderDraft();
 }
 
 function renderWeek(){
@@ -1050,6 +1243,8 @@ function renderWeek(){
     }
   }
   document.getElementById('slots').innerHTML = html;
+  document.getElementById('planweekbtn').style.display =
+    (nextEmpty() !== -1 || canDraftNext()) ? '' : 'none';
 
   /* shop list */
   var items = [], done = 0;
@@ -1057,10 +1252,9 @@ function renderWeek(){
     var sj = slot(j);
     var ij = sj && sj.ideaId ? ideas()[sj.ideaId] : null;
     if (!ij || !ij.ings) continue;
-    var lines = ij.ings.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+    var lines = shopLines(sj.ideaId, ij.ings);
     if (!lines.length) continue;
-    /* keyed by ideaId, not slot position, so ticks survive slot swaps */
-    items.push({ meal: ij.emoji+' '+ij.name, lines: lines.map(function(l,li){ return { key: sj.ideaId+'_'+li, label:l }; }) });
+    items.push({ meal: ij.emoji+' '+ij.name, lines: lines });
   }
   var ex = extras();
   var shopHtml = '';
@@ -1103,11 +1297,149 @@ function lockIn(ideaId, slotIdx){
   var patch = {};
   patch['week/slots/'+slotIdx] = { ideaId: ideaId, plannedAt: Date.now() };
   if (bonus) patch['week/bonus'] = true;
+  clearTicks(ideaId, patch);
   Store.patch(patch,function(){
     confetti(wasLast);
     if (bonus) toast('That\'s the week planned! 🎉');
     else toast((idea?idea.name:'Meal')+' → Meal '+(slotIdx+1));
   });
+}
+
+/* ---------- plan our week (the draft sheet) ---------- */
+/* Lives only on this phone until it's accepted. */
+var draft = null;   // { mode:'this'|'next', ids, count, skip, specials }
+
+/* Dinners planned at the weekend for the week ahead would be cleared on Monday
+   if they went into this week, so at the weekend the draft can go into next. */
+function canDraftNext(){
+  var day = new Date().getDay();
+  return (day === 0 || day === 6) && week().key === weekKey();
+}
+function emptySlots(){
+  var out = [];
+  for (var i=0;i<MAX_SLOTS;i++){ if (!slotFilled(i)) out.push(i); }
+  return out;
+}
+function draftRoom(){ return draft.mode === 'next' ? MAX_SLOTS : emptySlots().length; }
+function draftBase(){ return draft.mode === 'next' ? [] : Object.keys(plannedIds()).filter(function(id){ return ideas()[id]; }); }
+function redraft(){
+  draft.ids = draftMeals(Math.min(draft.count,draftRoom()), draftBase(), draft.skip, parseSpecials(draft.specials), plannedIds());
+}
+function openDraft(){
+  if (!Store.canWrite()){ syncBlocked(); return; }
+  if (week().key < weekKey()){
+    rolloverIfNeeded();
+    if (week().key < weekKey()){
+      toast(rolledWeek(week(),weekKey()) ? 'Starting the new week — tap again' : 'Tap "Start next week" first');
+      return;
+    }
+  }
+  if (!Object.keys(ideas()).length){ toast('Add a few meal ideas first'); return; }
+  draft = { mode: canDraftNext() ? 'next' : 'this', ids:[], count:MAX_SLOTS, skip:{}, specials:'' };
+  document.getElementById('specials').value = '';
+  redraft();
+  renderDraft();
+  document.getElementById('draft-overlay').classList.add('show');
+}
+function closeDraft(){
+  draft = null;
+  document.getElementById('draft-overlay').classList.remove('show');
+}
+function whyMeal(id, specials){
+  var sp = specialFor(id,specials);
+  if (sp) return 'On special: '+sp;
+  if (plannedIds()[id]) return 'Also on this week\'s plan';
+  var at = lastEaten(id);
+  if (!at) return 'Not cooked yet';
+  var days = Math.floor((Date.now()-at)/DAY_MS);
+  return days < 1 ? 'Had it today' : 'Last had '+(days < 14 ? days+' day'+(days === 1 ? '' : 's') : Math.floor(days/7)+' weeks')+' ago';
+}
+function renderDraft(){
+  /* the other phone may have deleted an idea or filled a slot meanwhile */
+  if (draft.mode === 'next' && !canDraftNext()) draft.mode = 'this';
+  var taken = draft.mode === 'this' ? plannedIds() : {};
+  draft.ids = draft.ids.filter(function(id){ return ideas()[id] && !taken[id]; }).slice(0,draftRoom());
+
+  var modes = '';
+  if (canDraftNext()){
+    if (emptySlots().length) modes += '<button data-mode="this" class="'+(draft.mode === 'this' ? 'on' : '')+'">This week</button>';
+    modes += '<button data-mode="next" class="'+(draft.mode === 'next' ? 'on' : '')+'">Next week</button>';
+  }
+  var modeEl = document.getElementById('draftmode');
+  modeEl.innerHTML = modes;
+  modeEl.style.display = modes ? '' : 'none';
+  document.getElementById('draftintro').textContent = draft.mode === 'next'
+    ? 'Starts Monday\'s week, and clears this week\'s dinners off the plan.'
+    : 'Fills the empty dinners. Nothing saves until you add them.';
+
+  var specials = parseSpecials(draft.specials);
+  var missing = specials.filter(function(sp){
+    return !Object.keys(ideas()).some(function(id){ return specialFor(id,[sp]); });
+  }).map(function(sp){ return sp.label; });
+  document.getElementById('draftnote').textContent = missing.length ? 'No saved meals mention '+missing.join(' or ')+'.' : '';
+
+  document.getElementById('draftlist').innerHTML = draft.ids.map(function(id,i){
+    var o = ideas()[id];
+    return '<div class="draftmeal"><div class="emoji">'+esc(o.emoji)+'</div>'
+      + '<div class="body"><div class="name">'+esc(o.name)+'</div>'
+      + '<div class="meta">'+EFFORT_ICON[effortOf(id)]+' '+esc(whyMeal(id,specials))+'</div></div>'
+      + '<button class="swapbtn" data-act="dswap" data-i="'+i+'">Swap</button>'
+      + '<button class="rmitem" data-act="dremove" data-i="'+i+'" aria-label="Leave out '+esc(o.name)+'">✕</button></div>';
+  }).join('') || '<div class="empty-ideas">No other ideas to suggest. Add a few more in the Ideas tab.</div>';
+  var n = draft.ids.length, btn = document.getElementById('draftaccept');
+  btn.style.display = n ? '' : 'none';
+  btn.textContent = 'Add '+(n === 1 ? 'this dinner' : 'these '+n+' dinners');
+}
+function swapDraft(i){
+  var old = draft.ids[i], others = draftBase().concat(draft.ids.filter(function(id){ return id !== old; }));
+  var specials = parseSpecials(draft.specials), now = plannedIds();
+  draft.skip[old] = true;
+  var id = pickMeal(others, draft.skip, specials, now);
+  if (!id){   // been through them all — go round again
+    draft.skip = {}; draft.skip[old] = true;
+    id = pickMeal(others, draft.skip, specials, now);
+  }
+  if (!id){ toast('No other ideas to swap in'); return; }
+  draft.ids[i] = id;
+  renderDraft();
+}
+function updateSpecials(){
+  draft.specials = document.getElementById('specials').value.trim();
+  redraft();
+  renderDraft();
+}
+function acceptDraft(){
+  /* `saving` holds the list still while it's sent. If the save is declined the
+     draft is still there to try again. */
+  if (draft.saving && Store.pendingWrites) return;
+  draft.saving = false;
+  if (document.getElementById('specials').value.trim() !== draft.specials){
+    updateSpecials();
+    toast('Updated for the specials — check it first');
+    return;
+  }
+  renderDraft();
+  var ids = draft.ids, now = Date.now();
+  if (!ids.length) return;
+  draft.saving = true;
+  function planned(){
+    closeDraft();
+    confetti(true);
+    toast(ids.length === 1 ? 'Dinner added 🎉' : ids.length+' dinners planned 🎉');
+  }
+  if (draft.mode === 'next'){
+    var next = {};
+    ids.forEach(function(id,i){ next[i] = { ideaId:id, plannedAt:now }; });
+    startNextWeek(next, planned);
+    return;
+  }
+  var free = emptySlots(), patch = {};
+  ids.forEach(function(id,i){
+    patch['week/slots/'+free[i]] = { ideaId:id, plannedAt:now };
+    clearTicks(id, patch);
+  });
+  if (ids.length === free.length && !week().bonus) patch['week/bonus'] = true;
+  Store.patch(patch, planned);
 }
 
 /* ---------- ideas ---------- */
@@ -1373,6 +1705,21 @@ function addRecipe(){
   toast(adopted ? 'Linked to your existing idea ✓' : 'Added '+name);
 }
 
+/* Counts are worked out once the tick has landed, so a quick cook-then-undo
+   adds and takes away from the same number. */
+function tallyCooked(ideaId, by, last){
+  var idea = ideas()[ideaId], patch = {};
+  if (idea){
+    var count = Math.max(0, (idea.cooked||0) + by);
+    patch['ideas/'+ideaId+'/cooked'] = count;
+    if (typeof last === 'number') patch['ideas/'+ideaId+'/last'] = last;
+    else if (!count) patch['ideas/'+ideaId+'/last'] = 0;
+  }
+  var mk = monthKey(), c = state.cooks, sofar = (c && c.key === mk && c.count) || 0;
+  if (by > 0 || sofar) patch['cooks'] = { key:mk, count:sofar+by };
+  if (Object.keys(patch).length) Store.patch(patch);
+}
+
 /* ---------- events ---------- */
 document.querySelector('nav').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-tab]');
@@ -1389,33 +1736,25 @@ document.getElementById('view-week').addEventListener('click', function(ev){
   }
   else if (act === 'gopick'){ document.body.dataset.tab = 'ideas'; }
   else if (act === 'gorecipe'){ document.body.dataset.tab = 'recipes'; }
+  else if (act === 'planweek'){ openDraft(); }
   else if (act === 'cook'){
     var s2 = slot(i); if (!s2 || !s2.ideaId || s2.cooked) return;
-    var idea = ideas()[s2.ideaId];
+    var idea = ideas()[s2.ideaId], cookedId = s2.ideaId;
     var patch = {};
     patch['week/slots/'+i+'/cooked'] = true;
-    if (idea){
-      patch['ideas/'+s2.ideaId+'/cooked'] = (idea.cooked||0)+1;
-      patch['ideas/'+s2.ideaId+'/last'] = Date.now();
-    }
-    var mk = monthKey(), c = state.cooks;
-    var newN = ((c && c.key===mk ? c.count : 0)||0) + 1;
-    patch['cooks'] = { key:mk, count:newN };
-    Store.patch(patch,function(){ confetti(false); toast('Cooked it! 🎉'); });
+    patch['week/slots/'+i+'/prevLast'] = (idea && idea.last) || 0;   // so an undo can put it back
+    Store.patch(patch,function(){
+      tallyCooked(cookedId, 1, Date.now());
+      confetti(false); toast('Cooked it! 🎉');
+    });
   }
   else if (act === 'uncook'){
     var s3 = slot(i); if (!s3 || !s3.ideaId || !s3.cooked) return;
-    var idea3 = ideas()[s3.ideaId];
+    var undoneId = s3.ideaId, prevLast = s3.prevLast;
     var patch3 = {};
     patch3['week/slots/'+i+'/cooked'] = null;
-    if (idea3){
-      var newCount = Math.max(0, (idea3.cooked||0) - 1);
-      patch3['ideas/'+s3.ideaId+'/cooked'] = newCount;
-      if (!newCount) patch3['ideas/'+s3.ideaId+'/last'] = 0;
-    }
-    var mk3 = monthKey(), c3 = state.cooks;
-    if (c3 && c3.key===mk3 && c3.count>0) patch3['cooks'] = { key:mk3, count:c3.count-1 };
-    Store.patch(patch3);
+    patch3['week/slots/'+i+'/prevLast'] = null;
+    Store.patch(patch3,function(){ tallyCooked(undoneId, -1, prevLast); });
   }
   else if (act === 'remove'){
     Store.patch({ ['week/slots/'+i]: null });
@@ -1604,6 +1943,29 @@ document.getElementById('ideas').addEventListener('click', function(ev){
     for (var i=0;i<MAX_SLOTS;i++){ var s=slot(i); if (s && s.ideaId===id) patch['week/slots/'+i]=null; }
     Store.patch(patch);
   }
+});
+
+document.getElementById('draft-overlay').addEventListener('click', function(ev){
+  if (!draft) return;
+  if (ev.target === this){ closeDraft(); return; }
+  var m = ev.target.closest('button[data-mode]');
+  if (m){ draft.mode = m.dataset.mode; redraft(); renderDraft(); return; }
+  var b = ev.target.closest('[data-act]');
+  if (!b) return;
+  var act = b.dataset.act;
+  if (act === 'dswap') swapDraft(+b.dataset.i);
+  else if (act === 'dremove'){
+    var out = draft.ids.splice(+b.dataset.i,1)[0];
+    draft.skip[out] = true;
+    draft.count = draft.ids.length;
+    if (draft.count) renderDraft(); else closeDraft();
+  }
+  else if (act === 'dspecials') updateSpecials();
+  else if (act === 'daccept') acceptDraft();
+  else if (act === 'dcancel') closeDraft();
+});
+document.getElementById('specials').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter' && draft){ this.blur(); updateSpecials(); }
 });
 
 document.getElementById('who-overlay').addEventListener('click', function(ev){
