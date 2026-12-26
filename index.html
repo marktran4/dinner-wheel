@@ -42,24 +42,24 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline-offset:-
 
 /* buttons: one main (action), the rest quiet, the least important just text */
 .planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary,.addmain,
-.pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,.openbtn,
+.pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,
 .rmbtn,.linkbtn,.delbtn,.newweekbtn,.clearlisttop,.draftcancel,.recipechip{
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:44px; border-radius:var(--r-ctl); padding:0 14px;
   font-size:14px; font-weight:600; white-space:nowrap; text-decoration:none;
 }
 .planweekbtn,.addbtn,.savebtn,.openadd,.sheetbtns .primary,.addmain{background:var(--action); color:#fff}
-.pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn,.openbtn{background:var(--quiet); color:var(--ink)}
+.pickbtn,.planbtn,.addextra,.swapbtn,.cookbtn{background:var(--quiet); color:var(--ink)}
 .rmbtn,.newweekbtn,.clearlisttop,.draftcancel{color:var(--muted)}
 .linkbtn,.recipechip{color:var(--denim)}
 .delbtn{color:var(--action)}
 .linkbtn,.delbtn,.recipechip,.clearlisttop{padding:0}
 .planweekbtn,.sheetbtns .primary{width:100%; min-height:50px; font-size:16px}
-button:active,.openbtn:active,.recipechip:active{opacity:.7}
+button:active,.recipechip:active{opacity:.7}
 
 /* form fields */
 .field,.sheet input[type=text],.sheet textarea,
-.ideaedit input[type=text],.recipeedit input[type=text],.recipeedit textarea,.recipeedit select,
+.mealedit input[type=text],.mealedit textarea,.mealedit select,
 .extrarow input[type=text],.searchbox input{
   width:100%; min-height:44px; border:1px solid var(--line); border-radius:var(--r-ctl);
   padding:10px 12px; background:#fff;
@@ -87,7 +87,7 @@ header{
 main{max-width:520px; margin:0 auto}
 .view{display:none; padding:4px 18px 24px}
 body[data-tab="week"] #view-week, body[data-tab="shop"] #view-shop,
-body[data-tab="recipes"] #view-recipes, body[data-tab="ideas"] #view-ideas{display:block}
+body[data-tab="meals"] #view-meals{display:block}
 h2{font-size:18px; font-weight:800; margin:0; letter-spacing:-.1px}
 h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; margin-left:4px}
 .weekhead{display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:44px; margin:8px 0}
@@ -98,7 +98,7 @@ h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; 
 .seg button.on{background:var(--card); color:var(--ink); box-shadow:var(--shadow)}
 
 /* cards lift off the paper with a shadow; no outline as well */
-.slot,.idea,.recipe,.shopcard{background:var(--card); border-radius:var(--r-card); box-shadow:var(--shadow)}
+.slot,.meal,.shopcard{background:var(--card); border-radius:var(--r-card); box-shadow:var(--shadow)}
 .emoji{flex:0 0 auto; text-align:center; line-height:1.2}
 .name{font-size:16px; font-weight:800; line-height:1.25; overflow-wrap:anywhere}
 .meta{font-size:14px; color:var(--muted); margin-top:2px}
@@ -173,25 +173,24 @@ h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; 
 }
 .chip.on{background:var(--ink); color:var(--paper)}
 
-/* ideas + recipes */
-.idea,.recipe{padding:10px 14px; margin:10px 0}
-.idearow,.reciperow{display:flex; align-items:center; gap:12px}
-.idea .emoji,.recipe .emoji{font-size:26px; width:32px}
-.idea .body,.recipe .body{flex:1; min-width:0; min-height:44px; display:flex; flex-direction:column; justify-content:center; cursor:pointer}
-.ideaacts,.recipeacts{display:flex; flex-direction:column; gap:6px; align-items:stretch}
+/* meals */
+.meal{padding:10px 14px; margin:10px 0}
+.mealrow{display:flex; align-items:center; gap:12px}
+.meal .emoji{font-size:26px; width:32px}
+.meal .body{flex:1; min-width:0; min-height:44px; display:flex; flex-direction:column; justify-content:center; cursor:pointer}
+.mealacts{display:flex; gap:2px; align-items:center}
+.mealacts .recipechip{min-width:44px; justify-content:center}
+@media (max-width:359px){ .mealacts{flex-direction:column-reverse; gap:0} }
 .planbtn:disabled{background:none; color:var(--muted); padding:0; cursor:default}
-.idea .name .lineico{color:var(--muted); vertical-align:-.12em}
-.ideaedit,.recipeedit{margin-top:10px; border-top:1px solid var(--line); padding:2px 0 4px; display:none}
-.idea.open .ideaedit,.recipe.open .recipeedit{display:block}
-.recipeedit textarea{min-height:110px}
+.mealedit{margin-top:10px; border-top:1px solid var(--line); padding:2px 0 4px; display:none}
+.meal.open .mealedit{display:block}
+.mealedit textarea{min-height:110px}
 .editrow{display:flex; justify-content:space-between; margin-top:12px; align-items:center}
 .savebtn{padding:0 22px}
 .byline{font-weight:600}
 .byline.mark{color:var(--denim)} .byline.jenny{color:var(--plum)}
 .empty-ideas{color:var(--muted); text-align:center; padding:28px 10px}
 .empty-ideas .openadd{margin-top:14px}
-.inglist{background:var(--well); border-radius:var(--r-ctl); padding:10px 12px; font-size:14px; white-space:pre-wrap; overflow-wrap:anywhere}
-.inglist.none{color:var(--muted)}
 .srcbadge{display:none; margin-top:8px; font-size:14px; font-weight:600; color:var(--muted)}
 .srcbadge.show{display:block}
 
@@ -216,7 +215,7 @@ nav.tucked{
 @media (prefers-reduced-motion: reduce){ nav{transition:opacity .15s ease} nav.tucked{transform:translateX(-50%)} }
 nav button{
   display:flex; flex-direction:column; align-items:center; gap:2px;
-  min-width:78px; font-size:12px; font-weight:600; color:var(--muted);
+  min-width:88px; font-size:12px; font-weight:600; color:var(--muted);
   border-radius:var(--r-pill); padding:7px 8px; white-space:nowrap;
 }
 .lineico{
@@ -230,13 +229,12 @@ nav button .ico{
   stroke-linecap:round; stroke-linejoin:round;
 }
 nav button .ico .acc{fill:currentColor; stroke:none; opacity:.35}
-@media (max-width:359px){ nav button{min-width:66px} }
+@media (max-width:359px){ nav button{min-width:80px} }
 /* the active tab's accent warms up */
 body[data-tab="week"] nav .t-week .acc, body[data-tab="shop"] nav .t-shop .acc,
-body[data-tab="recipes"] nav .t-recipes .acc,
-body[data-tab="ideas"] nav .t-ideas .acc{fill:var(--tomato); opacity:1}
+body[data-tab="meals"] nav .t-meals .acc{fill:var(--tomato); opacity:1}
 body[data-tab="week"] nav .t-week, body[data-tab="shop"] nav .t-shop,
-body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{color:var(--ink); background:var(--quiet)}
+body[data-tab="meals"] nav .t-meals{color:var(--ink); background:var(--quiet)}
 
 /* overlays */
 .overlay{
@@ -282,15 +280,16 @@ body[data-tab="recipes"] nav .t-recipes, body[data-tab="ideas"] nav .t-ideas{col
 .emojirow button.on{background:var(--quiet)}
 
 /* movement: small, quick, and off for anyone who has asked for less */
-button,.openbtn,.recipechip{transition:transform .12s ease, opacity .12s ease}
-button:active,.openbtn:active{transform:scale(.96)}
+button,.recipechip{transition:transform .12s ease, opacity .12s ease}
+button:active{transform:scale(.96)}
 @keyframes tick{ 40%{transform:scale(1.25)} }
 .shopitem.just input{animation:tick .28s ease}
 @media (prefers-reduced-motion: reduce){
-  .sheet,.overlay,.overlay.show,#toast,button,.openbtn,.recipechip{transition:none}
+  .sheet,.overlay,.overlay.show,#toast,button,.recipechip{transition:none}
   .shopitem.just input{animation:none}
 }
 .confetti{position:fixed; z-index:70; width:10px; height:14px; border-radius:2px; pointer-events:none; top:0; left:0}
+.shopitem.need{min-height:48px}
 </style>
 </head>
 <body data-tab="week">
@@ -337,23 +336,14 @@ button:active,.openbtn:active{transform:scale(.96)}
     <div class="empty-ideas" id="shopempty">Nothing on the list. Ingredients from planned meals show up here too.</div>
   </section>
 
-  <section class="view" id="view-recipes">
+  <section class="view" id="view-meals">
     <div class="weekhead">
-      <h2>The library <small id="libcount"></small></h2>
-      <button class="openadd" data-sheet="recipe-overlay">Add recipe</button>
+      <h2>Our meals <small id="mealcount"></small></h2>
+      <button class="openadd" id="addmealbtn" data-sheet="meal-overlay">Add meal</button>
     </div>
-    <div class="searchbox" id="recipesearchbox"><input type="text" id="recipesearch" placeholder="Search recipes" maxlength="40" autocomplete="off"></div>
+    <div class="searchbox" id="mealsearchbox"><input type="text" id="mealsearch" placeholder="Search meals" maxlength="40" autocomplete="off"></div>
     <div class="srcrow" id="srcrow"></div>
-    <div id="recipes"></div>
-  </section>
-
-  <section class="view" id="view-ideas">
-    <div class="weekhead">
-      <h2>The idea bank <small id="bankcount"></small></h2>
-      <button class="openadd" data-sheet="idea-overlay">Add idea</button>
-    </div>
-    <div class="searchbox" id="ideasearchbox"><input type="text" id="ideasearch" placeholder="Search ideas" maxlength="40" autocomplete="off"></div>
-    <div id="ideas"></div>
+    <div id="meals"></div>
   </section>
 </main>
 
@@ -375,21 +365,13 @@ button:active,.openbtn:active{transform:scale(.96)}
       <circle class="acc" cx="9.5" cy="15" r="1.5"/>
       <circle class="acc" cx="14.5" cy="15" r="1.5"/>
     </svg>Shop</button>
-  <button class="t-recipes" data-tab="recipes">
-    <!-- open book, bookmarked -->
+  <button class="t-meals" data-tab="meals">
+    <!-- the brand's bowl, as a line -->
     <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 8v11.6"/>
-      <path d="M12 8C10.6 6.6 8.6 5.9 5.7 5.9c-.8 0-1.4.6-1.4 1.3v9.5c0 .7.6 1.3 1.4 1.3 2.9 0 4.9.7 6.3 2.1"/>
-      <path d="M12 8c1.4-1.4 3.4-2.1 6.3-2.1.8 0 1.4.6 1.4 1.3v9.5c0 .7-.6 1.3-1.4 1.3-2.9 0-4.9.7-6.3 2.1"/>
-      <path class="acc" d="M14.6 5.9h3.2v5.2l-1.6-1.3-1.6 1.3z"/>
-    </svg>Recipes</button>
-  <button class="t-ideas" data-tab="ideas">
-    <!-- bulb, lit -->
-    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 3.4a6.1 6.1 0 0 0-3.7 10.9c.6.5.9 1.1.9 1.8v.4h5.6v-.4c0-.7.3-1.3.9-1.8A6.1 6.1 0 0 0 12 3.4Z"/>
-      <path d="M9.9 19.1h4.2M10.7 21.2h2.6"/>
-      <circle class="acc" cx="12" cy="9.4" r="2.1"/>
-    </svg>Ideas</button>
+      <path d="M3.4 11.2h17.2c0 4.7-3.7 8.2-8.6 8.2s-8.6-3.5-8.6-8.2Z"/>
+      <path d="M9.6 8c-1.2-1.3.9-2.2-.3-3.7M14.6 8c-1.2-1.3.9-2.2-.3-3.7"/>
+      <circle class="acc" cx="12" cy="14.8" r="1.7"/>
+    </svg>Meals</button>
 </nav>
 
 <div class="overlay" id="who-overlay">
@@ -403,31 +385,31 @@ button:active,.openbtn:active{transform:scale(.96)}
   </div>
 </div>
 
-<div class="overlay" id="recipe-overlay">
+<div class="overlay" id="meal-overlay">
   <div class="sheet formsheet">
-    <h3>Add a recipe</h3>
-    <div class="fieldlab">Link (optional)</div>
+    <h3>Add a meal</h3>
+    <div class="fieldlab">Name</div>
+    <input type="text" id="newname" placeholder="e.g. Butter chicken" maxlength="40" autocomplete="off">
+    <div class="fieldlab">Recipe link (optional)</div>
     <input type="text" id="newurl" placeholder="https://..." autocomplete="off" autocapitalize="off" spellcheck="false">
     <div class="srcbadge" id="srcbadge"></div>
-    <div class="fieldlab">Name</div>
-    <input type="text" id="newrname" maxlength="40" autocomplete="off">
-    <div class="fieldlab">Ingredients, one per line</div>
-    <textarea id="newrings" rows="4"></textarea>
+    <div class="fieldlab">Ingredients, one per line (optional)</div>
+    <textarea id="newrings" rows="3"></textarea>
     <div class="sheetbtns">
-      <button class="primary" id="addrbtn">Add recipe</button>
-      <button class="draftcancel" data-act="closesheet">Not now</button>
+      <button class="primary" id="addbtn">Add meal</button>
+      <button class="draftcancel" data-act="closesheet">Done</button>
     </div>
   </div>
 </div>
 
-<div class="overlay" id="idea-overlay">
+<div class="overlay" id="ings-overlay">
   <div class="sheet formsheet">
-    <h3>Add a meal idea</h3>
-    <div class="fieldlab">Name</div>
-    <input type="text" id="newname" placeholder="e.g. Butter chicken" maxlength="40" autocomplete="off">
+    <h3 id="ingstitle"></h3>
+    <div class="fieldlab">Ingredients, one per line</div>
+    <textarea id="ingstext" rows="6"></textarea>
     <div class="sheetbtns">
-      <button class="primary" id="addbtn">Add idea</button>
-      <button class="draftcancel" data-act="closesheet">Done</button>
+      <button class="primary" id="ingssave">Save ingredients</button>
+      <button class="draftcancel" data-act="closesheet">Not now</button>
     </div>
   </div>
 </div>
@@ -435,7 +417,7 @@ button:active,.openbtn:active{transform:scale(.96)}
 <div class="overlay" id="nextweek-overlay">
   <div class="sheet formsheet">
     <h3>Start next week?</h3>
-    <p>This clears the dinners on the plan so you can plan the week ahead. Your ideas, recipes and shopping list stay.</p>
+    <p>This clears the dinners on the plan so you can plan the week ahead. Your meals and shopping list stay.</p>
     <div class="sheetbtns">
       <button class="primary" id="nextweekgo">Start next week</button>
       <button class="draftcancel" data-act="closesheet">Not now</button>
@@ -549,8 +531,8 @@ var SEED_IDEAS = [
 /* ---------- state ---------- */
 var state = null;
 var user = localStorage.getItem('dw-user') || '';
-var recipeFilter = '';      // source key, '' = all
-var openRecipeId = null;    // recipe to open + scroll to on the next render
+var mealFilter = '';        // '' = all, 'link' = has a recipe link, or a source key
+var openMealId = null;      // meal to open + scroll to on the next render
 var rolling = false;
 
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -623,7 +605,7 @@ function nextEmpty(){
 
 /* ---------- storage ---------- */
 var Store = { mode:window.FIREBASE_CONFIG ? 'pending' : 'local', ref:null,
-  connected:false, authoritative:false, seeding:false, pendingWrites:0, onIdle:null };
+  connected:false, authoritative:false, cached:false, seeding:false, pendingWrites:0, onIdle:null };
 
 function beginWrite(){ Store.pendingWrites++; }
 function endWrite(){
@@ -699,10 +681,83 @@ function patchCloudWeek(weekPatch, otherPatch, onCommit){
   return true;
 }
 
+/* ---------- shopping list outbox ---------- */
+/* Ticks and extras are one key each, so two phones can't clash over them the
+   way they can over the plan. They're safe to change offline: every change
+   waits in here (and in localStorage) until the server has confirmed it. */
+var outbox = null, sending = {};
+var retryCloud = null;   // set by boot: try the shared database again
+function listOnly(patch){
+  return Object.keys(patch).every(function(p){ return /^(shop\/[^/]+|extras\/[^/]+(\/done)?)$/.test(p); });
+}
+function outboxItems(){
+  if (!outbox){
+    var key = localStorage.getItem('dw-key') || '';
+    try { outbox = JSON.parse(localStorage.getItem('dw-outbox')||'null'); } catch(e){}
+    if (!outbox || outbox.key !== key || !outbox.items) outbox = { key:key, items:{} };
+  }
+  return outbox.items;
+}
+function saveOutbox(){ outboxItems(); localStorage.setItem('dw-outbox', JSON.stringify(outbox)); }
+function parentPath(p){ return p.split('/').slice(0,2).join('/'); }
+function queueList(patch){
+  var box = outboxItems();
+  Object.keys(patch).forEach(function(p){
+    var parent = parentPath(p);
+    if (p !== parent && Object.prototype.hasOwnProperty.call(box,parent)){
+      /* an extra that hasn't been sent yet: tick it before it goes */
+      if (box[parent]) box[parent] = Object.assign({}, box[parent], { done:patch[p] });
+      return;
+    }
+    Object.keys(box).forEach(function(q){ if (q.indexOf(p+'/') === 0) delete box[q]; });
+    box[p] = patch[p];
+  });
+  saveOutbox();
+}
+/* Put unsent changes on top of what the server just said. A tick for an extra
+   the other phone has since removed is dropped, not turned into a blank row. */
+function overlayOutbox(){
+  var box = outboxItems(), dropped = false;
+  Object.keys(box).forEach(function(p){
+    if (p !== parentPath(p) && valueAt(parentPath(p)) === null){ delete box[p]; dropped = true; return; }
+    applyLocalPatch({ [p]: box[p] });
+  });
+  if (dropped) saveOutbox();
+}
+function flushOutbox(){
+  if (Store.mode === 'local' || !Store.canWrite()) return;
+  var box = outboxItems(), now = {};
+  Object.keys(box).forEach(function(p){
+    if (Object.prototype.hasOwnProperty.call(sending,p) && sameValue(sending[p],box[p])) return;
+    now[p] = sending[p] = box[p];
+  });
+  if (!Object.keys(now).length) return;
+  beginWrite();
+  Store.ref.update(now).then(function(){
+    Object.keys(now).forEach(function(p){
+      if (Object.prototype.hasOwnProperty.call(box,p) && sameValue(box[p],now[p])) delete box[p];
+      if (sameValue(sending[p],now[p])) delete sending[p];
+    });
+    saveOutbox();
+  }).catch(function(){
+    /* left in `sending`, so it waits for the next connection rather than looping */
+    toast('Shopping list not synced yet, it will try again');
+  }).then(endWrite);
+}
+
 Store.patch = function(obj,onCommit){
   if (Store.mode === 'local'){
     applyLocalPatch(obj);
     localStorage.setItem('dw-state', JSON.stringify(state));
+    render();
+    if (onCommit) onCommit();
+    return true;
+  }
+  if (state && (Store.cached || Store.authoritative) && Object.keys(obj).length && listOnly(obj)){
+    queueList(obj);
+    applyLocalPatch(obj);
+    localStorage.setItem('dw-state', JSON.stringify(state));
+    flushOutbox();
     render();
     if (onCommit) onCommit();
     return true;
@@ -759,17 +814,29 @@ function seedCloudIfEmpty(){
   },false);
 }
 
+/* Something to read while the shared plan loads. The shopping list works from
+   here straight away; the plan and meals wait for the server. */
+function showSavedPlan(){
+  if (state) return;
+  try { state = JSON.parse(localStorage.getItem('dw-state')||'null'); } catch(e){}
+  if (!state) return;
+  Store.cached = true;
+  overlayOutbox();
+  render();
+}
+
 function showCachedPlan(){
   if (Store.authoritative) return;
   var hasCache = !!state;
   if (!state){
     try { state = JSON.parse(localStorage.getItem('dw-state')||'null'); } catch(e){}
     hasCache = !!state;
+    if (hasCache) Store.cached = true;
     if (!state) state = seedState();
   }
   var b = document.getElementById('modebanner');
   b.textContent = hasCache
-    ? 'Offline — showing the last saved plan. Editing resumes after sync.'
+    ? 'Offline. You can still tick and add to the shopping list.'
     : 'Offline — shared plan unavailable. Editing resumes after sync.';
   b.classList.add('show');
   render();
@@ -795,12 +862,14 @@ function initCloud(key){
           if (!v){ seedCloudIfEmpty(); return; }
           if (first){ first = false; mergeLocalIdeas(v); }
           state = v;
-          Store.authoritative = true;
+          overlayOutbox();
+          Store.authoritative = Store.cached = true;
           localStorage.setItem('dw-state', JSON.stringify(state));
           document.getElementById('modebanner').classList.remove('show');
           res();
           rolloverIfNeeded();
           render();
+          flushOutbox();
           if (!user) document.getElementById('who-overlay').classList.add('show');
         }
         Store.ref.on('value',accept,rej);
@@ -808,6 +877,7 @@ function initCloud(key){
           Store.connected = snap.val() === true;
           if (!Store.connected){
             Store.authoritative = false;
+            sending = {};
             if (state) showCachedPlan();
             return;
           }
@@ -1091,12 +1161,14 @@ function titleCaseName(name){
   var last = words.length - 1;
   return words.map(function(word, i){
     if (!word) return word;
+    /* an earlier version capitalised the first plain letter: "đậU", "ứC" */
+    if (/^[^\x00-\x7f]+[A-Z][^A-Z]*$/.test(word) && word.charAt(0) !== word.charAt(0).toUpperCase()) word = word.toLowerCase();
     if (/^[A-Z0-9&/.'-]{1,4}$/.test(word)) return word;   // BBQ, BLT, PB&J — leave acronyms be
     if (/[A-Z]/.test(word.slice(1))) return word;         // McMuffin, GF — already deliberate
     var lower = word.toLowerCase();
     if (i !== 0 && i !== last && MINOR_WORDS.indexOf(lower.replace(/[.,;:]+$/,'')) !== -1) return lower;
     /* first letter only, so stir-fry and shepherd's keep their shape */
-    return lower.replace(/[a-z]/, function(c){ return c.toUpperCase(); });
+    return lower.replace(/\p{L}/u, function(c){ return c.toUpperCase(); });
   }).join(' ');
 }
 
@@ -1119,8 +1191,8 @@ function emojiRow(current){
 }
 /* A chosen emoji is marked, so renaming the meal won't guess over it. An idea
    and its recipe are the same meal and always change together. */
-function setEmoji(ideaId, recipeId, emoji){
-  var patch = {};
+function setEmoji(ideaId, emoji){
+  var patch = {}, recipeId = (ideas()[ideaId]||{}).recipeId;
   if (ideaId && ideas()[ideaId]){ patch['ideas/'+ideaId+'/emoji'] = emoji; patch['ideas/'+ideaId+'/emojiSet'] = true; }
   if (recipeId && recipes()[recipeId]){ patch['recipes/'+recipeId+'/emoji'] = emoji; patch['recipes/'+recipeId+'/emojiSet'] = true; }
   if (Object.keys(patch).length) Store.patch(patch);
@@ -1130,8 +1202,8 @@ function agoLabel(ts){
   if (!ts) return 'never cooked';
   var days = Math.floor((Date.now()-ts)/86400000);
   if (days<1) return 'today';
-  if (days<7) return days+'d ago';
-  return Math.floor(days/7)+'w ago';
+  if (days<7) return days+'d\u00a0ago';
+  return Math.floor(days/7)+'w\u00a0ago';
 }
 var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 /* "28 Dec to 3 Jan" for the week starting on that Monday */
@@ -1186,32 +1258,49 @@ function recipeOfIdea(idea){
   var r = idea && idea.recipeId ? recipes()[idea.recipeId] : null;
   return r || null;
 }
-function ideaIdForRecipe(rid){
-  var all = ideas(), keys = Object.keys(all);
-  for (var i=0;i<keys.length;i++){ if (all[keys[i]].recipeId === rid) return keys[i]; }
-  return null;
-}
 function normName(n){ return String(n==null?'':n).trim().toLowerCase(); }
-function findRecipeByName(name){
-  var all = recipes(), keys = Object.keys(all), n = normName(name);
+function findMealByName(name){
+  var all = ideas(), keys = Object.keys(all), n = normName(name);
   for (var i=0;i<keys.length;i++){ if (normName(all[keys[i]].name) === n) return keys[i]; }
   return null;
 }
-/* An idea we may adopt for a new recipe: same name, not already spoken for. */
-function findFreeIdeaByName(name){
-  var all = ideas(), keys = Object.keys(all), n = normName(name);
-  for (var i=0;i<keys.length;i++){
-    var o = all[keys[i]];
-    if (normName(o.name) === n && !recipeOfIdea(o)) return keys[i];
-  }
-  return null;
+function mealDetails(id){
+  var o = ideas()[id] || {}, r = recipeOfIdea(o) || {};
+  return { name:o.name||'', url:r.url||'', source:r.source||'other', ings:o.ings||r.ings||'', notes:r.notes||'', serves:r.serves||'' };
 }
-function jumpToRecipe(rid){
-  openRecipeId = rid;
-  recipeFilter = '';                                   // don't let a filter hide it
-  var sEl = document.getElementById('recipesearch');
-  if (sEl) sEl.value = '';
-  document.body.dataset.tab = 'recipes';
+/* `fields` holds only what this person changed; everything else is left as the
+   server has it. The shopping list reads ingredients off the idea, so they are
+   always written to both. */
+function mealPatch(id, fields){
+  var o = ideas()[id], patch = {}, rid = recipeOfIdea(o) ? o.recipeId : null;
+  var name = 'name' in fields ? fields.name : o.name, emoji = emojiFor(o,name);
+  if ('name' in fields){ patch['ideas/'+id+'/name'] = name; patch['ideas/'+id+'/emoji'] = emoji; }
+  if ('ings' in fields) patch['ideas/'+id+'/ings'] = fields.ings;
+  if (rid){
+    Object.keys(fields).forEach(function(k){ patch['recipes/'+rid+'/'+k] = fields[k]; });
+    if ('name' in fields) patch['recipes/'+rid+'/emoji'] = emoji;
+  } else if (fields.url || fields.ings || fields.notes || fields.serves){
+    rid = uid();
+    patch['recipes/'+rid] = { name:name, emoji:emoji, emojiSet:!!o.emojiSet, url:fields.url||'', source:fields.source||'other',
+      ings:'ings' in fields ? fields.ings : (o.ings||''), notes:fields.notes||'', serves:fields.serves||'', by:user||'wheel', at:Date.now() };
+    patch['ideas/'+id+'/recipeId'] = rid;
+  }
+  return patch;
+}
+/* Both of you edited the ingredients: keep theirs, with your additions and
+   removals made to it. */
+function mergeLines(base, mine, theirs){
+  if (theirs === base) return mine;
+  function lines(s){ return String(s||'').split('\n').map(function(l){ return l.trim(); }).filter(Boolean); }
+  var b = lines(base), m = lines(mine), t = lines(theirs);
+  return t.filter(function(l){ return b.indexOf(l) === -1 || m.indexOf(l) !== -1; })
+    .concat(m.filter(function(l){ return b.indexOf(l) === -1 && t.indexOf(l) === -1; })).join('\n');
+}
+function jumpToMeal(id){
+  openMealId = id;
+  mealFilter = '';                                     // don't let a filter hide it
+  document.getElementById('mealsearch').value = '';
+  document.body.dataset.tab = 'meals';
   render();
 }
 
@@ -1258,7 +1347,10 @@ function confetti(big){
 
 /* ---------- migrations ---------- */
 /* Names typed before the app started standardising them. Runs on every
-   render; once through, it finds nothing to do. */
+   render; once through, it finds nothing to do. Each fix is tried once: a phone
+   still on an older version may put its own spelling back, and the two must
+   not take turns for ever. */
+var tidied = {};
 function migrateNames(){
   if (Store.mode !== 'local' && !Store.authoritative) return;
   if (!state) return;
@@ -1269,7 +1361,9 @@ function migrateNames(){
       var o = coll[id];
       if (!o || !o.name) return;
       var tidy = titleCaseName(o.name);
-      if (tidy !== o.name){
+      var was = node+'/'+id+'/'+o.name;
+      if (tidy !== o.name && !tidied[was]){
+        tidied[was] = true;
         o.name = tidy;                       // this render already shows the fix
         patch[node+'/'+id+'/name'] = tidy;
         changed = true;
@@ -1279,11 +1373,38 @@ function migrateNames(){
   if (changed) Store.patch(patch);
 }
 
+/* A meal is an idea, plus a recipe once it has a link, ingredients or notes.
+   Recipes whose idea was deleted, back when they were separate lists, get one
+   again so they show up. The id is worked out from the recipe, so two phones
+   doing this at once make the same meal, not two. */
+var healed = {};   // tried once each, like the names above
+function healRecipes(){
+  if (Store.mode !== 'local' && !Store.authoritative) return;
+  var linked = {}, patch = {};
+  Object.keys(ideas()).forEach(function(id){ var r = ideas()[id].recipeId; if (r) linked[r] = true; });
+  Object.keys(recipes()).forEach(function(rid){
+    var r = recipes()[rid];
+    if (linked[rid] || healed[rid] || !r || !r.name) return;
+    healed[rid] = true;
+    var id = findMealByName(r.name);
+    if (id && !recipeOfIdea(ideas()[id])){
+      patch['ideas/'+id+'/recipeId'] = rid;
+      if (!ideas()[id].ings) patch['ideas/'+id+'/ings'] = r.ings||'';
+    } else {
+      patch['ideas/m'+rid] = { name:r.name, emoji:r.emoji||pickEmoji(r.name), emojiSet:!!r.emojiSet, ings:r.ings||'',
+        by:r.by||'wheel', at:r.at||Date.now(), cooked:0, last:0, recipeId:rid };
+    }
+    applyLocalPatch(patch);
+  });
+  if (Object.keys(patch).length) Store.patch(patch);
+}
+
 /* ---------- render ---------- */
 function render(){
   if (!state) return;
   migrateNames();
-  renderWeek(); renderShop(); renderRecipes(); renderIdeas();
+  healRecipes();
+  renderWeek(); renderShop(); renderMeals();
   if (draft && !draft.saving) renderDraft();
 }
 
@@ -1322,8 +1443,7 @@ function renderWeek(){
       html += '<div class="slot empty" data-i="'+i+'">'
         + '<div class="meta">Room for '+room+(room < MAX_SLOTS ? ' more' : '')+' dinner'+(room > 1 ? 's' : '')+'</div>'
         + '<div class="fill">'
-        +   '<button class="pickbtn" data-act="gopick">Pick an idea</button>'
-        +   '<button class="pickbtn" data-act="gorecipe">Pick a recipe</button>'
+        +   '<button class="pickbtn" data-act="gopick">Pick a meal</button>'
         + '</div></div>';
     }
   }
@@ -1355,7 +1475,7 @@ function renderShop(){
   var ex = extras(), groups = [];
   for (var j=0;j<MAX_SLOTS;j++){
     var sj = slot(j), ij = sj && sj.ideaId ? ideas()[sj.ideaId] : null;
-    if (ij) groups.push({ title: ij.emoji+' '+ij.name, rows: shopLines(sj.ideaId, ij.ings).map(function(l){
+    if (ij) groups.push({ title: ij.emoji+' '+ij.name, need: !sj.cooked && sj.ideaId, rows: shopLines(sj.ideaId, ij.ings).map(function(l){
       return { act:'shopck', key:l.key, label:l.label, ck:!!shop()[l.key] };
     }) });
   }
@@ -1371,11 +1491,13 @@ function renderShop(){
       if (it.ck) done++;
       if (it.ck && !settling[it.id]) trolley += shopRow(it); else rows += shopRow(it);
     });
+    /* say so when a planned meal has nothing to shop from */
+    if (!g.rows.length && g.need) rows = '<div class="shopitem need"><button class="linkbtn" data-act="addings" data-id="'+g.need+'">Add ingredients</button></div>';
     if (rows) html += '<div class="shopmeal">'+esc(g.title)+'</div>'+rows;
   });
   if (trolley) html += '<div class="shopmeal">In the trolley</div>'+trolley;
   document.getElementById('shopcard').innerHTML = html;
-  document.getElementById('shopempty').style.display = total ? 'none' : '';
+  document.getElementById('shopempty').style.display = html ? 'none' : '';
   document.getElementById('clearlistbtn').style.display = total ? '' : 'none';
   document.getElementById('shopcount').textContent = total ? (done+' of '+total) : '';
 }
@@ -1429,7 +1551,7 @@ function openDraft(){
       return;
     }
   }
-  if (!Object.keys(ideas()).length){ toast('Add a few meal ideas first'); return; }
+  if (!Object.keys(ideas()).length){ toast('Add a few meals first'); return; }
   draft = { mode: canDraftNext() ? 'next' : 'this', ids:[], count:MAX_SLOTS, skip:{}, specials:'' };
   document.getElementById('specials').value = '';
   redraft();
@@ -1482,7 +1604,7 @@ function renderDraft(){
       + '<div class="meta">'+esc(whyMeal(id,specials))+'</div></div>'
       + '<button class="swapbtn" data-act="dswap" data-i="'+i+'">Swap</button>'
       + '<button class="rmitem" data-act="dremove" data-i="'+i+'" aria-label="Leave out '+esc(o.name)+'">'+icon('cross')+'</button></div>';
-  }).join('') || '<div class="empty-ideas">No other ideas to suggest. Add a few more in the Ideas tab.</div>';
+  }).join('') || '<div class="empty-ideas">Nothing else to suggest. Add a few more in the Meals tab.</div>';
   var n = draft.ids.length, btn = document.getElementById('draftaccept');
   btn.style.display = n ? '' : 'none';
   btn.textContent = 'Add '+(n === 1 ? 'this dinner' : 'these '+n+' dinners');
@@ -1496,7 +1618,7 @@ function swapDraft(i){
     draft.skip = {}; draft.skip[old] = true;
     id = pickMeal(others, draft.skip, specials, now);
   }
-  if (!id){ toast('No other ideas to swap in'); return; }
+  if (!id){ toast('No other meals to swap in'); return; }
   draft.ids[i] = id;
   renderDraft();
 }
@@ -1539,265 +1661,172 @@ function acceptDraft(){
   Store.patch(patch, planned);
 }
 
-/* ---------- ideas ---------- */
-function renderIdeas(){
-  /* a sync update from the other phone mustn't close an open edit panel or wipe typing */
-  var openEdits = {};
-  document.querySelectorAll('#ideas .idea.open').forEach(function(c){
-    openEdits[c.dataset.id] = { name: c.querySelector('.e-name').value };
+/* ---------- meals ---------- */
+var FIELDS = { name:'e-name', url:'e-url', source:'e-src', ings:'e-ings', notes:'e-notes', serves:'e-serves' };
+/* What a field held when this person started on it. */
+function fieldBase(f){
+  if (f.dataset.base !== undefined) return f.dataset.base;
+  if (f.tagName !== 'SELECT') return f.defaultValue;
+  for (var i=0;i<f.options.length;i++){ if (f.options[i].defaultSelected) return f.options[i].value; }
+  return f.value;
+}
+function renderMeals(){
+  /* A sync from the other phone mustn't close an open meal or wipe typing.
+     Only fields that have been typed in are put back; the rest take the news. */
+  var openEdits = {}, refocus = null, af = document.activeElement;
+  document.querySelectorAll('#meals .meal.open').forEach(function(c){
+    var typed = {};
+    Object.keys(FIELDS).forEach(function(k){
+      var f = c.querySelector('.'+FIELDS[k]);
+      if (!f) return;
+      if (f.value !== fieldBase(f)) typed[k] = { value:f.value, base:fieldBase(f) };
+      if (f === af) refocus = { id:c.dataset.id, cls:FIELDS[k], s:f.selectionStart, e:f.selectionEnd };
+    });
+    var row = c.querySelector('.emojirow');
+    openEdits[c.dataset.id] = { typed:typed, scroll:row ? row.scrollLeft : 0 };
   });
-  var af = document.activeElement;
-  var refocus = null;
-  if (af && af.classList.contains('e-name')){
-    var afCard = af.closest('.idea');
-    if (afCard) refocus = { id: afCard.dataset.id, cls: 'e-name', s: af.selectionStart, e: af.selectionEnd };
-  }
 
-  var list = Object.keys(ideas()).map(function(id){ return { id:id, idea:ideas()[id] }; });
-  list.sort(function(a,b){ return (b.idea.at||0)-(a.idea.at||0); });
-  var searchEl = document.getElementById('ideasearch');
-  var q = (searchEl && searchEl.value || '').trim().toLowerCase();
-  var shown = q ? list.filter(function(e){ return (e.idea.name||'').toLowerCase().indexOf(q) !== -1; }) : list;
-  document.getElementById('bankcount').textContent = q
-    ? (shown.length + ' of ' + list.length)
-    : (list.length ? list.length+' ideas' : '');
-  var planned = plannedIds();
-  var canPlan = nextEmpty() !== -1;
-  var html = '';
-  shown.forEach(function(e){
-    var o = e.idea;
+  var list = Object.keys(ideas()).map(function(id){ return { id:id, o:ideas()[id], d:mealDetails(id) }; });
+  list.sort(function(a,b){ return (b.o.at||0)-(a.o.at||0); });
+
+  /* chips, only once some meals have a link to filter by */
+  var counts = {}, links = 0;
+  list.forEach(function(e){ if (safeUrl(e.d.url)){ links++; counts[e.d.source] = (counts[e.d.source]||0)+1; } });
+  if (mealFilter && !(mealFilter === 'link' ? links : counts[mealFilter])) mealFilter = '';
+  function chip(key, label, n){ return '<button class="chip '+(mealFilter===key?'on':'')+'" data-src="'+key+'">'+esc(label)+' '+n+'</button>'; }
+  document.getElementById('srcrow').innerHTML = links
+    ? chip('','All',list.length) + chip('link','With a recipe',links)
+      + SOURCES.map(function(src){ return counts[src.key] ? chip(src.key,src.label,counts[src.key]) : ''; }).join('')
+    : '';
+
+  var q = document.getElementById('mealsearch').value.trim().toLowerCase();
+  var shown = list.filter(function(e){
+    if (mealFilter && (!safeUrl(e.d.url) || (mealFilter !== 'link' && e.d.source !== mealFilter))) return false;
+    return !q || e.d.name.toLowerCase().indexOf(q) !== -1;
+  });
+  document.getElementById('mealcount').textContent = shown.length === list.length ? (list.length||'') : shown.length+' of '+list.length;
+
+  var planned = plannedIds(), canPlan = nextEmpty() !== -1;
+  var html = shown.map(function(e){
+    var o = e.o, d = e.d, url = safeUrl(d.url);
     var who = byline(o.by), ate = o.cooked ? 'cooked '+agoLabel(o.last) : 'never cooked';
     var meta = who ? who+', '+ate : ate.charAt(0).toUpperCase()+ate.slice(1);
-    var inWeek = planned[e.id];
-    var rec = recipeOfIdea(o);
-    html += '<div class="idea" data-id="'+e.id+'">'
-      + '<div class="idearow">'
+    return '<div class="meal" data-id="'+e.id+'">'
+      + '<div class="mealrow">'
       +   '<div class="emoji">'+esc(o.emoji)+'</div>'
-      +   '<div class="body" data-act="toggle"><div class="name">'+(rec?icon('book')+' ':'')+esc(o.name)+'</div><div class="meta">'+meta+'</div></div>'
-      +   '<div class="ideaacts">'
-      +     (inWeek
+      +   '<div class="body" data-act="toggle"><div class="name">'+esc(o.name)+'</div><div class="meta">'+meta+'</div></div>'
+      +   '<div class="mealacts">'
+      +     (url ? '<a class="recipechip" href="'+esc(url)+'" target="_blank" rel="noopener" aria-label="Open recipe">'+icon('book')+'</a>' : '')
+      +     (planned[e.id]
               ? '<button class="planbtn" disabled>'+icon('check')+'Planned</button>'
               : '<button class="planbtn" data-act="plan" '+(canPlan?'':'disabled')+'>+ Plan</button>')
       +   '</div>'
       + '</div>'
-      + '<div class="ideaedit">'
+      + '<div class="mealedit">'
       +   '<div class="fieldlab">Name'+(o.cooked ? ' (cooked '+o.cooked+' time'+(o.cooked > 1 ? 's' : '')+')' : '')+'</div>'
-      +   '<input type="text" class="e-name" value="'+esc(o.name)+'" maxlength="40">'
+      +   '<input type="text" class="e-name" value="'+esc(d.name)+'" maxlength="40">'
+      +   '<div class="fieldlab">Ingredients, one per line</div>'
+      +   '<textarea class="e-ings">'+esc(d.ings)+'</textarea>'
+      +   '<div class="fieldlab">Recipe link</div>'
+      +   '<input type="text" class="e-url" value="'+esc(d.url)+'" placeholder="https://..." autocapitalize="off" spellcheck="false">'
+      +   (url ? '<div class="fieldlab">Source</div><select class="e-src">'+SOURCES.map(function(src){
+              return '<option value="'+src.key+'"'+(d.source===src.key?' selected':'')+'>'+esc(src.full)+'</option>'; }).join('')+'</select>' : '')
+      +   '<div class="fieldlab">Notes</div>'
+      +   '<input type="text" class="e-notes" value="'+esc(d.notes)+'" maxlength="80" placeholder="e.g. double the sauce">'
+      +   '<div class="fieldlab">Serves</div>'
+      +   '<input type="text" class="e-serves" value="'+esc(d.serves)+'" maxlength="2" inputmode="numeric">'
       +   emojiRow(o.emoji)
-      /* ingredients live on the recipe when there is one, so they can't drift */
-      +   (rec
-            ? '<div class="fieldlab">Ingredients, from the recipe</div>'
-              + '<div class="inglist'+(rec.ings?'':' none')+'">'+esc(rec.ings || 'None listed yet')+'</div>'
-              + '<div class="linkline"><button class="linkbtn" data-act="viewrecipe">'+icon('book')+'Edit in recipe</button></div>'
-            : '<div class="linkline"><button class="linkbtn" data-act="promote">'+icon('book')+'Promote to recipe</button></div>')
       +   '<div class="editrow"><button class="delbtn" data-act="del">Delete</button>'
       +   '<button class="savebtn" data-act="save">Save</button></div>'
       + '</div></div>';
-  });
-  document.getElementById('ideasearchbox').style.display = list.length ? '' : 'none';
-  document.querySelector('#view-ideas .weekhead .openadd').style.display = list.length ? '' : 'none';
-  var emptyMsg = q ? 'No ideas match "'+esc(q)+'".'
-    : 'No ideas yet. Start with a few dinners you both like.<br><button class="openadd" data-sheet="idea-overlay">Add your first idea</button>';
-  document.getElementById('ideas').innerHTML = html || '<div class="empty-ideas">'+emptyMsg+'</div>';
+  }).join('');
+  document.getElementById('mealsearchbox').style.display = list.length ? '' : 'none';
+  document.getElementById('addmealbtn').style.display = list.length ? '' : 'none';
+  document.getElementById('meals').innerHTML = html || '<div class="empty-ideas">'+(list.length
+    ? 'No meals match'+(q ? ' "'+esc(q)+'"' : '')+'.'
+    : 'No meals yet. Start with a few dinners you both like.<br><button class="openadd" data-sheet="meal-overlay">Add your first meal</button>')+'</div>';
 
+  function card(id){ return document.querySelector('#meals .meal[data-id="'+id+'"]'); }
   Object.keys(openEdits).forEach(function(id){
-    var c = document.querySelector('#ideas .idea[data-id="'+id+'"]');
+    var c = card(id);
     if (!c) return;
     c.classList.add('open');
-    c.querySelector('.e-name').value = openEdits[id].name;
+    c.querySelector('.emojirow').scrollLeft = openEdits[id].scroll;
+    Object.keys(openEdits[id].typed).forEach(function(k){
+      var f = c.querySelector('.'+FIELDS[k]);
+      if (!f) return;
+      f.dataset.base = openEdits[id].typed[k].base;
+      f.value = openEdits[id].typed[k].value;
+    });
   });
-  if (refocus){
-    var rc = document.querySelector('#ideas .idea[data-id="'+refocus.id+'"] .'+refocus.cls);
-    if (rc){ rc.focus(); try { rc.setSelectionRange(refocus.s, refocus.e); } catch(e){} }
+  if (refocus && card(refocus.id)){
+    var rf = card(refocus.id).querySelector('.'+refocus.cls);
+    if (rf){ rf.focus(); try { rf.setSelectionRange(refocus.s, refocus.e); } catch(e){} }
+  }
+  if (openMealId){
+    var oc = card(openMealId);
+    openMealId = null;
+    if (oc){ oc.classList.add('open'); oc.scrollIntoView({ block:'center', behavior:'smooth' }); }
   }
 }
 
-function addIdea(){
-  var nameEl = document.getElementById('newname');
-  var name = titleCaseName(nameEl.value);
-  if (!name){ nameEl.focus(); return; }
-  var id = uid();
-  if (!Store.patch({ ['ideas/'+id]: {
-    name:name, emoji:pickEmoji(name),
-    by:user||'wheel', at:Date.now(), cooked:0, last:0
-  }})) return;
-  nameEl.value='';
-  toast('Added '+name);
+function saveMeal(card){
+  var id = card.dataset.id, fields = {}, typed = {};
+  if (!ideas()[id]) return;
+  Object.keys(FIELDS).forEach(function(k){
+    var f = card.querySelector('.'+FIELDS[k]);
+    if (f && f.value !== fieldBase(f)) typed[k] = { value:f.value, base:fieldBase(f) };
+  });
+  if (typed.name){
+    fields.name = titleCaseName(typed.name.value.slice(0,40));
+    if (!fields.name){ toast('Name can\'t be empty'); return; }
+  }
+  if (typed.url){
+    var raw = typed.url.value.trim();
+    fields.url = safeUrl(raw);
+    if (raw && !fields.url){ toast('Links need to start with http:// or https://'); return; }
+    fields.source = sourceFor(fields.url);
+  }
+  if (typed.source) fields.source = typed.source.value;
+  if (typed.ings) fields.ings = mergeLines(typed.ings.base, typed.ings.value.replace(/\s+$/,''), mealDetails(id).ings);
+  if (typed.notes) fields.notes = typed.notes.value.trim();
+  if (typed.serves) fields.serves = typed.serves.value.replace(/[^0-9]/g,'');
+  card.classList.remove('open');      // before the save, which redraws the list
+  var patch = mealPatch(id,fields);
+  if (!Object.keys(patch).length) return;
+  if (Store.patch(patch)) toast('Saved');
+  else card.classList.add('open');
 }
 
-/* ---------- recipes ---------- */
-function renderRecipes(){
-  /* a sync update from the other phone mustn't close an open edit panel or wipe typing */
-  var openEdits = {};
-  document.querySelectorAll('#recipes .recipe.open').forEach(function(c){
-    openEdits[c.dataset.id] = {
-      'e-name':   c.querySelector('.e-name').value,
-      'e-url':    c.querySelector('.e-url').value,
-      'e-ings':   c.querySelector('.e-ings').value,
-      'e-notes':  c.querySelector('.e-notes').value,
-      'e-serves': c.querySelector('.e-serves').value,
-      'e-src':    c.querySelector('.e-src').value
-    };
-  });
-  var af = document.activeElement, refocus = null;
-  var EDITABLE = ['e-name','e-url','e-ings','e-notes','e-serves'];
-  if (af && af.closest){
-    var afCard = af.closest('#recipes .recipe');
-    for (var k=0; afCard && k<EDITABLE.length; k++){
-      if (af.classList.contains(EDITABLE[k])){
-        refocus = { id: afCard.dataset.id, cls: EDITABLE[k], s: af.selectionStart, e: af.selectionEnd };
-        break;
-      }
-    }
-  }
-
-  var list = Object.keys(recipes()).map(function(id){ return { id:id, r:recipes()[id] }; });
-  list.sort(function(a,b){ return (b.r.at||0)-(a.r.at||0); });
-
-  /* source chips — only for sources that actually hold something */
-  var counts = {};
-  list.forEach(function(e){ var key = e.r.source||'other'; counts[key] = (counts[key]||0)+1; });
-  if (recipeFilter && !counts[recipeFilter]) recipeFilter = '';   // last one of a source deleted
-  var chips = '';
-  if (list.length){
-    chips = '<button class="chip '+(recipeFilter===''?'on':'')+'" data-src="">All '+list.length+'</button>';
-    SOURCES.forEach(function(src){
-      if (!counts[src.key]) return;
-      chips += '<button class="chip '+(recipeFilter===src.key?'on':'')+'" data-src="'+src.key+'">'
-             + esc(src.label)+' '+counts[src.key]+'</button>';
-    });
-  }
-  document.getElementById('srcrow').innerHTML = chips;
-
-  var searchEl = document.getElementById('recipesearch');
-  var q = (searchEl && searchEl.value || '').trim().toLowerCase();
-  var shown = list.filter(function(e){
-    if (recipeFilter && (e.r.source||'other') !== recipeFilter) return false;
-    if (q && (e.r.name||'').toLowerCase().indexOf(q) === -1) return false;
-    return true;
-  });
-  document.getElementById('libcount').textContent = !list.length ? ''
-    : (shown.length === list.length ? list.length+' recipe'+(list.length>1?'s':'') : shown.length+' of '+list.length);
-
-  var planned = plannedIds();
-  var canPlan = nextEmpty() !== -1;
-  var html = '';
-  shown.forEach(function(e){
-    var r = e.r;
-    var sm = sourceMeta(r.source||'other');
-    var url = safeUrl(r.url);
-    var iid = ideaIdForRecipe(e.id);
-    var nIngs = (r.ings||'').split('\n').filter(function(l){ return l.trim(); }).length;
-    var meta = [
-      byline(r.by),
-      esc(sm.full),
-      nIngs ? '' : 'no ingredients yet'
-    ].filter(Boolean).join(', ');
-    var inWeek = iid && planned[iid];
-    var opts = '';
-    SOURCES.forEach(function(src){
-      opts += '<option value="'+src.key+'"'+((r.source||'other')===src.key?' selected':'')+'>'+esc(src.full)+'</option>';
-    });
-    html += '<div class="recipe" data-id="'+e.id+'">'
-      + '<div class="reciperow">'
-      +   '<div class="emoji">'+esc(r.emoji||'🍽️')+'</div>'
-      +   '<div class="body" data-act="rtoggle"><div class="name">'+esc(r.name)+'</div><div class="meta">'+meta+'</div></div>'
-      +   '<div class="recipeacts">'
-      +     (url ? '<a class="openbtn" href="'+esc(url)+'" target="_blank" rel="noopener">Open</a>' : '')
-      +     (inWeek
-              ? '<button class="planbtn" disabled>'+icon('check')+'Planned</button>'
-              : '<button class="planbtn" data-act="rplan" '+(canPlan?'':'disabled')+'>+ Plan</button>')
-      +   '</div>'
-      + '</div>'
-      + '<div class="recipeedit">'
-      +   '<div class="fieldlab">Name</div>'
-      +   '<input type="text" class="e-name" value="'+esc(r.name)+'" maxlength="40">'
-      +   emojiRow(r.emoji)
-      +   '<div class="fieldlab">Link</div>'
-      +   '<input type="text" class="e-url" value="'+esc(r.url||'')+'" placeholder="https://..." autocapitalize="off" spellcheck="false">'
-      +   '<div class="fieldlab">Source</div>'
-      +   '<select class="e-src">'+opts+'</select>'
-      +   '<div class="fieldlab">Ingredients, one per line</div>'
-      +   '<textarea class="e-ings">'+esc(r.ings||'')+'</textarea>'
-      +   '<div class="fieldlab">Notes</div>'
-      +   '<input type="text" class="e-notes" value="'+esc(r.notes||'')+'" maxlength="80" placeholder="e.g. double the sauce">'
-      +   '<div class="fieldlab">Serves</div>'
-      +   '<input type="text" class="e-serves" value="'+esc(r.serves||'')+'" maxlength="2" inputmode="numeric">'
-      +   '<div class="editrow"><button class="delbtn" data-act="rdel">Delete</button>'
-      +   '<button class="savebtn" data-act="rsave">Save</button></div>'
-      + '</div></div>';
-  });
-  document.getElementById('recipesearchbox').style.display = list.length ? '' : 'none';
-  document.querySelector('#view-recipes .weekhead .openadd').style.display = list.length ? '' : 'none';
-  var emptyMsg = !list.length
-    ? 'No recipes yet. Paste a link from one of your regulars.<br><button class="openadd" data-sheet="recipe-overlay">Add your first recipe</button>'
-    : (q ? 'No recipes match "'+esc(q)+'".' : 'Nothing from that source yet.');
-  document.getElementById('recipes').innerHTML = html || '<div class="empty-ideas">'+emptyMsg+'</div>';
-
-  Object.keys(openEdits).forEach(function(id){
-    var c = document.querySelector('#recipes .recipe[data-id="'+id+'"]');
-    if (!c) return;
-    c.classList.add('open');
-    Object.keys(openEdits[id]).forEach(function(cls){
-      var f = c.querySelector('.'+cls);
-      if (f) f.value = openEdits[id][cls];
-    });
-  });
-  if (refocus){
-    var rc = document.querySelector('#recipes .recipe[data-id="'+refocus.id+'"] .'+refocus.cls);
-    if (rc){ rc.focus(); try { rc.setSelectionRange(refocus.s, refocus.e); } catch(e){} }
-  }
-  /* arriving from "Edit in recipe" or "Promote to recipe" */
-  if (openRecipeId){
-    var oc = document.querySelector('#recipes .recipe[data-id="'+openRecipeId+'"]');
-    openRecipeId = null;
-    if (oc){
-      oc.classList.add('open');
-      oc.scrollIntoView({ block:'center', behavior:'smooth' });
-    }
-  }
-}
-
-function addRecipe(){
-  var urlEl = document.getElementById('newurl');
-  var nameEl = document.getElementById('newrname');
-  var ingsEl = document.getElementById('newrings');
-  var raw = urlEl.value.trim();
-  var url = safeUrl(raw);
+function addMeal(){
+  var nameEl = document.getElementById('newname'), urlEl = document.getElementById('newurl'), ingsEl = document.getElementById('newrings');
+  var raw = urlEl.value.trim(), url = safeUrl(raw), ings = ingsEl.value.replace(/\s+$/,'');
   if (raw && !url){ toast('Links need to start with http:// or https://'); urlEl.focus(); return; }
   var name = titleCaseName((nameEl.value.trim() || slugName(url)).slice(0,40));
-  if (!name){ nameEl.focus(); toast('Give it a name'); return; }
-
-  var dupe = findRecipeByName(name);
-  if (dupe){ closeSheets(); toast(name+' is already in your library'); jumpToRecipe(dupe); return; }
-
-  var ings = ingsEl.value.replace(/\s+$/,'');
-  var rid = uid(), now = Date.now(), emoji = pickEmoji(name);
-  var patch = {};
-  patch['recipes/'+rid] = {
-    name:name, emoji:emoji, url:url, source:sourceFor(url),
-    ings:ings, notes:'', serves:'', by:user||'wheel', at:now
-  };
-  /* every recipe needs an idea behind it — that's what a week slot points at.
-     Adopt a matching one if it's free, otherwise make a new one. `ings` is
-     mirrored so the shopping list, which only reads ideas, just works. */
-  var iid = findFreeIdeaByName(name), adopted = !!iid;
-  if (adopted){
-    if (ideas()[iid].emojiSet){ patch['recipes/'+rid].emoji = ideas()[iid].emoji; patch['recipes/'+rid].emojiSet = true; }
-    patch['ideas/'+iid+'/recipeId'] = rid;
-    patch['ideas/'+iid+'/ings'] = ings;
+  if (!name){ nameEl.focus(); if (url || ings) toast('Give it a name'); return; }
+  var id = findMealByName(name), patch = {}, msg = 'Added '+name;
+  if (id){
+    /* already there: fill in what it was missing, never write over it */
+    var d = mealDetails(id), extra = {};
+    if (url && !d.url){ extra.url = url; extra.source = sourceFor(url); }
+    if (ings && !d.ings) extra.ings = ings;
+    if (!Object.keys(extra).length){ closeSheets(); toast(name+' is already here'); jumpToMeal(id); return; }
+    patch = mealPatch(id,extra);
+    msg = 'Added the details to '+name;
   } else {
-    iid = uid();
-    patch['ideas/'+iid] = {
-      name:name, emoji:emoji, ings:ings,
-      by:user||'wheel', at:now, cooked:0, last:0, recipeId:rid
-    };
+    var now = Date.now(), emoji = pickEmoji(name), rid = url || ings ? uid() : null;
+    var idea = { name:name, emoji:emoji, ings:ings, by:user||'wheel', at:now, cooked:0, last:0 };
+    if (rid){
+      idea.recipeId = rid;
+      patch['recipes/'+rid] = { name:name, emoji:emoji, url:url, source:sourceFor(url), ings:ings, notes:'', serves:'', by:user||'wheel', at:now };
+    }
+    patch['ideas/'+uid()] = idea;
   }
   if (!Store.patch(patch)) return;
-  urlEl.value=''; nameEl.value=''; ingsEl.value='';
+  nameEl.value = urlEl.value = ingsEl.value = '';
   document.getElementById('srcbadge').classList.remove('show');
-  closeSheets();
-  toast(adopted ? 'Linked to your existing idea' : 'Added '+name);
+  nameEl.focus();
+  toast(msg);
 }
 
 /* Counts are worked out once the tick has landed, so a quick cook-then-undo
@@ -1816,11 +1845,12 @@ function tallyCooked(ideaId, by, last){
 }
 
 /* ---------- simple sheets ---------- */
-var SHEETS = ['idea-overlay','recipe-overlay','nextweek-overlay'];
+var SHEETS = ['meal-overlay','ings-overlay','nextweek-overlay'];
 function openSheet(id){
   document.getElementById('toast').classList.add('up');   // clear of the sheet's buttons
   document.getElementById(id).classList.add('show');
-  if (id === 'idea-overlay') document.getElementById('newname').focus();
+  if (id === 'meal-overlay') document.getElementById('newname').focus();
+  if (id === 'ings-overlay') document.getElementById('ingstext').focus();
 }
 function closeSheets(){
   SHEETS.forEach(function(id){ document.getElementById(id).classList.remove('show'); });
@@ -1849,8 +1879,7 @@ document.getElementById('view-week').addEventListener('click', function(ev){
   if (act === 'newweek'){
     openSheet('nextweek-overlay');
   }
-  else if (act === 'gopick'){ document.body.dataset.tab = 'ideas'; }
-  else if (act === 'gorecipe'){ document.body.dataset.tab = 'recipes'; }
+  else if (act === 'gopick'){ document.body.dataset.tab = 'meals'; }
   else if (act === 'planweek'){ openDraft(); }
   else if (act === 'cook'){
     var s2 = slot(i); if (!s2 || !s2.ideaId || s2.cooked) return;
@@ -1883,7 +1912,7 @@ document.getElementById('view-week').addEventListener('click', function(ev){
     var now = plannedIds(), on = Object.keys(now);
     var id = pickMeal(on, turnedDown, [], now);
     if (!id){ turnedDown = {}; id = pickMeal(on, turnedDown, [], now); }   // been through them all
-    if (!id){ toast('No other ideas to swap in'); return; }
+    if (!id){ toast('No other meals to swap in'); return; }
     turnedDown[s4.ideaId] = true;
     patch4['week/slots/'+i] = { ideaId:id, plannedAt:Date.now() };
     clearTicks(id, patch4);
@@ -1902,6 +1931,12 @@ document.getElementById('view-shop').addEventListener('click', function(ev){
     if (v && Store.patch({ ['extras/'+uid()]: { name:v, done:false } })){ inp.value = ''; toast('Added '+v); }
     inp.focus();
   }
+  else if (act === 'addings'){
+    ingsFor = b.dataset.id;
+    document.getElementById('ingstitle').textContent = ideas()[ingsFor].name;
+    document.getElementById('ingstext').value = '';
+    openSheet('ings-overlay');
+  }
   else if (act === 'rmextra'){
     var it = extras()[b.dataset.key];
     if (it) patchWithUndo({ ['extras/'+b.dataset.key]: null }, 'Removed '+it.name);
@@ -1915,6 +1950,14 @@ document.getElementById('view-shop').addEventListener('click', function(ev){
     else toast('These come from your planned meals');
   }
 });
+var ingsFor = null;
+document.getElementById('ingssave').addEventListener('click', function(){
+  var el = document.getElementById('ingstext'), text = el.value.replace(/\s+$/,'');
+  if (!text.trim()){ el.focus(); return; }
+  if (!ideas()[ingsFor]){ closeSheets(); toast('That meal has been deleted'); return; }
+  var fields = { ings: mergeLines('', text, mealDetails(ingsFor).ings) };
+  if (Store.patch(mealPatch(ingsFor,fields), function(){ toast('Ingredients saved'); })) closeSheets();
+});
 document.getElementById('extrainput').addEventListener('keydown', function(ev){
   if (ev.key === 'Enter') document.querySelector('[data-act="addextra"]').click();
 });
@@ -1925,11 +1968,11 @@ document.getElementById('view-shop').addEventListener('change', function(ev){
   if (b.dataset.act === 'shopck') patch['shop/'+key] = on ? true : null;
   else if (b.dataset.act === 'extrack') patch['extras/'+key+'/done'] = on;
   else return;
-  if (on && Store.canWrite()) settle(b.dataset.act+':'+key);
+  if (on) settle(b.dataset.act+':'+key);
   if (!Store.patch(patch)) b.checked = !on;
 });
 
-/* ----- recipes tab ----- */
+/* ----- meals tab ----- */
 document.getElementById('newurl').addEventListener('input', function(){
   var badge = document.getElementById('srcbadge');
   var url = safeUrl(this.value);
@@ -1937,141 +1980,43 @@ document.getElementById('newurl').addEventListener('input', function(){
   var sm = sourceMeta(sourceFor(url));
   badge.textContent = sm.key === 'other' ? 'Link added' : 'From '+sm.full;
   badge.classList.add('show');
-  var nameEl = document.getElementById('newrname');
+  var nameEl = document.getElementById('newname');
   if (!nameEl.value.trim()){
     var guess = slugName(url);      // from the URL slug only — nothing is fetched
     if (guess) nameEl.value = guess;
   }
 });
-document.getElementById('addrbtn').addEventListener('click', addRecipe);
-document.getElementById('recipe-overlay').addEventListener('keydown', function(ev){
-  if (ev.key === 'Enter' && (ev.target.id === 'newurl' || ev.target.id === 'newrname')){
-    ev.preventDefault();
-    addRecipe();
-  }
+document.getElementById('addbtn').addEventListener('click', addMeal);
+document.getElementById('meal-overlay').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter' && ev.target.tagName === 'INPUT'){ ev.preventDefault(); addMeal(); }
 });
-document.getElementById('recipesearch').addEventListener('input', renderRecipes);
+document.getElementById('mealsearch').addEventListener('input', renderMeals);
 document.getElementById('srcrow').addEventListener('click', function(ev){
   var b = ev.target.closest('button[data-src]');
   if (!b) return;
-  recipeFilter = b.dataset.src;
-  renderRecipes();
+  mealFilter = b.dataset.src;
+  renderMeals();
 });
-document.getElementById('recipes').addEventListener('click', function(ev){
-  var card = ev.target.closest('.recipe');
-  if (!card) return;
-  var id = card.dataset.id;
-  var b = ev.target.closest('[data-act]');
-  if (!b) return;
-  var act = b.dataset.act;
-  if (act === 'rtoggle'){ card.classList.toggle('open'); }
-  else if (act === 'emoji'){ setEmoji(ideaIdForRecipe(id), id, b.dataset.emoji); }
-  else if (act === 'rplan'){
-    if (!Store.canWrite()){ syncBlocked(); return; }
-    if (week().key < weekKey()){ rolloverIfNeeded(); return; }
-    var idx = nextEmpty();
-    if (idx === -1) return;
-    var r = recipes()[id]; if (!r) return;
-    var iid = ideaIdForRecipe(id);
-    if (!iid){
-      /* link lost (its idea was deleted) — rebuild one so the recipe stays plannable */
-      iid = uid();
-      Store.patch({ ['ideas/'+iid]: {
-        name:r.name, emoji:r.emoji||pickEmoji(r.name), ings:r.ings||'',
-        by:user||'wheel', at:Date.now(), cooked:0, last:0, recipeId:id, emojiSet:!!r.emojiSet
-      }});
-    }
-    lockIn(iid, idx);
-  }
-  else if (act === 'rsave'){
-    var name = titleCaseName(card.querySelector('.e-name').value.slice(0,40));
-    if (!name){ toast('Name can\'t be empty'); return; }
-    var rawUrl = card.querySelector('.e-url').value.trim();
-    var url = safeUrl(rawUrl);
-    if (rawUrl && !url){ toast('Links need to start with http:// or https://'); return; }
-    var ings = card.querySelector('.e-ings').value.replace(/\s+$/,'');
-    var patch = {};
-    patch['recipes/'+id+'/name']   = name;
-    patch['recipes/'+id+'/emoji']  = emojiFor(recipes()[id],name);
-    patch['recipes/'+id+'/url']    = url;
-    patch['recipes/'+id+'/source'] = card.querySelector('.e-src').value;
-    patch['recipes/'+id+'/ings']   = ings;
-    patch['recipes/'+id+'/notes']  = card.querySelector('.e-notes').value.trim();
-    patch['recipes/'+id+'/serves'] = card.querySelector('.e-serves').value.replace(/[^0-9]/g,'');
-    var liid = ideaIdForRecipe(id);
-    if (liid){
-      /* same patch, so the idea's copy can never drift from the recipe */
-      patch['ideas/'+liid+'/ings']  = ings;
-      patch['ideas/'+liid+'/name']  = name;
-      patch['ideas/'+liid+'/emoji'] = emojiFor(recipes()[id],name);
-    }
-    if (!Store.patch(patch)) return;
-    card.classList.remove('open');
-    toast('Saved');
-  }
-  else if (act === 'rdel'){
-    var patch2 = {};
-    patch2['recipes/'+id] = null;
-    var diid = ideaIdForRecipe(id);
-    if (diid) patch2['ideas/'+diid+'/recipeId'] = null;
-    patchWithUndo(patch2, 'Recipe deleted, the idea stays');
-  }
-});
-
-document.getElementById('ideasearch').addEventListener('input', renderIdeas);
-document.getElementById('addbtn').addEventListener('click', addIdea);
-document.getElementById('newname').addEventListener('keydown', function(ev){
-  if (ev.key === 'Enter') addIdea();
-});
-document.getElementById('ideas').addEventListener('click', function(ev){
-  var card = ev.target.closest('.idea');
-  if (!card) return;
-  var id = card.dataset.id;
-  var b = ev.target.closest('[data-act]');
-  if (!b) return;
-  var act = b.dataset.act;
+document.getElementById('meals').addEventListener('click', function(ev){
+  var card = ev.target.closest('.meal'), b = ev.target.closest('[data-act]');
+  if (!card || !b) return;
+  var id = card.dataset.id, act = b.dataset.act;
   if (act === 'toggle'){ card.classList.toggle('open'); }
-  else if (act === 'emoji'){ setEmoji(id, (ideas()[id]||{}).recipeId, b.dataset.emoji); }
+  else if (act === 'emoji'){ setEmoji(id, b.dataset.emoji); }
   else if (act === 'plan'){
     var idx = nextEmpty();
-    if (idx === -1) return;
-    lockIn(id, idx);
+    if (idx !== -1) lockIn(id, idx);
   }
-  else if (act === 'save'){
-    var name = titleCaseName(card.querySelector('.e-name').value);
-    if (!name) return;
-    var patch = { ['ideas/'+id+'/name']: name, ['ideas/'+id+'/emoji']: emojiFor(ideas()[id],name) };
-    var rec = recipeOfIdea(ideas()[id]);
-    if (rec){   // they're the same meal — keep the library in step
-      patch['recipes/'+ideas()[id].recipeId+'/name'] = name;
-      patch['recipes/'+ideas()[id].recipeId+'/emoji'] = emojiFor(ideas()[id],name);
-    }
-    if (!Store.patch(patch)) return;
-    card.classList.remove('open');
-  }
-  else if (act === 'viewrecipe'){
-    var o = ideas()[id];
-    if (o && recipeOfIdea(o)) jumpToRecipe(o.recipeId);
-  }
-  else if (act === 'promote'){
-    var po = ideas()[id];
-    if (!po || recipeOfIdea(po)) return;
-    var prid = uid();
-    if (!Store.patch({
-      ['recipes/'+prid]: {
-        name:po.name, emoji:po.emoji||pickEmoji(po.name), url:'', source:'other',
-        ings:po.ings||'', notes:'', serves:'', by:user||'wheel', at:Date.now(), emojiSet:!!po.emojiSet
-      },
-      ['ideas/'+id+'/recipeId']: prid
-    })) return;
-    jumpToRecipe(prid);
-    toast('In the library. Add the link next.');
-  }
+  else if (act === 'save'){ saveMeal(card); }
   else if (act === 'del'){
-    var patch = {}; patch['ideas/'+id] = null;
+    var o = ideas()[id], patch = {};
+    if (!o) return;
+    patch['ideas/'+id] = null;
+    var shared = Object.keys(ideas()).some(function(k){ return k !== id && ideas()[k].recipeId === o.recipeId; });
+    if (recipeOfIdea(o) && !shared) patch['recipes/'+o.recipeId] = null;
     /* also clear it from any slot */
     for (var i=0;i<MAX_SLOTS;i++){ var s=slot(i); if (s && s.ideaId===id) patch['week/slots/'+i]=null; }
-    patchWithUndo(patch, 'Deleted '+ideas()[id].name);
+    patchWithUndo(patch, 'Deleted '+o.name);
   }
 });
 
@@ -2122,6 +2067,7 @@ document.getElementById('keysave').addEventListener('click', function(){
 var swReg = null;
 document.addEventListener('visibilitychange', function(){
   if (document.hidden) return;
+  if (retryCloud) retryCloud();      // it may have failed to load on a weak signal
   rolloverIfNeeded();
   if (swReg) swReg.update().catch(function(){});   // catch deploys on reopen
 });
@@ -2162,7 +2108,7 @@ document.addEventListener('visibilitychange', function(){
 /* ---------- boot ---------- */
 function boot(){
   document.getElementById('newweekbtn').insertAdjacentHTML('afterbegin', icon('again'));
-  ['ideasearchbox','recipesearchbox'].forEach(function(id){ document.getElementById(id).insertAdjacentHTML('afterbegin', icon('search')); });
+  document.getElementById('mealsearchbox').insertAdjacentHTML('afterbegin', icon('search'));
   if ('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').then(function(reg){
       swReg = reg;
@@ -2199,7 +2145,9 @@ function boot(){
         showCachedPlan();
       });
     }
+    showSavedPlan();
     startCloud();
+    retryCloud = startCloud;
     window.addEventListener('online',startCloud);
     setTimeout(function(){ if (!Store.authoritative) showCachedPlan(); },4000);
   } else {
