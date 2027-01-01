@@ -1,5 +1,5 @@
 /* Nomi service worker — offline shell so the plan opens in the supermarket */
-var VERSION = 'dw-v19';
+var VERSION = 'dw-v21';
 var WAIT_MS = 2500;
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'firebase-config.js', 'icon-180.png', 'icon-512.png'];
 
