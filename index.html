@@ -141,9 +141,11 @@ h2 small{font-weight:500; color:var(--muted); font-size:14px; letter-spacing:0; 
 /* shopping list: the whole row ticks */
 .shopcard{padding:6px 14px 8px}
 .shopcard:empty{display:none}
+.shophead{display:flex; align-items:center; gap:14px; min-height:48px}
+.shophead strong{flex:1; min-width:0; overflow-wrap:anywhere}
+.shophead .linkbtn{min-height:44px; white-space:nowrap}
+.shophead:not(:first-child){border-top:2px solid var(--line); margin-top:8px}
 .shopitem:last-child{border-bottom:none}
-.shopmeal{font-size:14px; font-weight:600; color:var(--muted); margin:14px 0 2px}
-.shopmeal:first-child{margin-top:8px}
 .shopitem{display:flex; align-items:center; border-bottom:1px solid var(--line)}
 .shopitem label{flex:1; min-width:0; min-height:44px; padding:8px 0; display:flex; align-items:center; gap:12px; cursor:pointer; overflow-wrap:anywhere}
 .shopitem input{
@@ -289,7 +291,7 @@ button:active{transform:scale(.96)}
   .shopitem.just input{animation:none}
 }
 .confetti{position:fixed; z-index:70; width:10px; height:14px; border-radius:2px; pointer-events:none; top:0; left:0}
-.shopitem.need{min-height:48px}
+.shopitem.need .linkbtn{text-align:left; padding:8px 0}
 </style>
 </head>
 <body data-tab="week">
@@ -332,6 +334,10 @@ button:active{transform:scale(.96)}
       <button class="clearlisttop" id="clearlistbtn" data-act="clearlist" style="display:none">Clear list</button>
     </div>
     <div class="extrarow"><input type="text" id="extrainput" placeholder="Add milk, bread..." maxlength="40" autocomplete="off"><button class="addmain" data-act="addextra">Add</button></div>
+    <div class="srcrow" id="shopviews">
+      <button class="chip on" data-act="allitems" aria-pressed="true">All items</button>
+      <button class="chip" data-act="bymeal" aria-pressed="false">By meal</button>
+    </div>
     <div class="shopcard" id="shopcard"></div>
     <div class="empty-ideas" id="shopempty">Nothing on the list. Ingredients from planned meals show up here too.</div>
   </section>
@@ -405,11 +411,13 @@ button:active{transform:scale(.96)}
 <div class="overlay" id="ings-overlay">
   <div class="sheet formsheet">
     <h3 id="ingstitle"></h3>
-    <div class="fieldlab">Ingredients, one per line</div>
-    <textarea id="ingstext" rows="6"></textarea>
+    <div class="fieldlab" id="ingslabel">Ingredients, one per line</div>
+    <textarea id="ingstext" rows="6" aria-labelledby="ingslabel"></textarea>
+    <input type="text" id="ingsitem" aria-labelledby="ingslabel" autocomplete="off" enterkeyhint="done">
+    <div class="fieldlab">Also updates the saved meal.</div>
     <div class="sheetbtns">
       <button class="primary" id="ingssave">Save ingredients</button>
-      <button class="draftcancel" data-act="closesheet">Not now</button>
+      <button class="draftcancel" id="ingsclose" data-act="closesheet">Done</button>
     </div>
   </div>
 </div>
@@ -1470,32 +1478,58 @@ function shopRow(it){
     + (it.act === 'extrack' ? '<button class="rmitem" data-act="rmextra" data-key="'+it.key+'" aria-label="Remove '+esc(it.label)+'">'+icon('cross')+'</button>' : '')
     + '</div>';
 }
-function renderShop(){
-  /* the planned meals are what the shop is for; extras follow */
-  var ex = extras(), groups = [];
+/* One plain list: what the planned meals need, then extras. No headings, so a
+   line two meals share shows once, with a count, and one tick covers both. */
+function shopRows(){
+  var rows = [], same = {};
   for (var j=0;j<MAX_SLOTS;j++){
     var sj = slot(j), ij = sj && sj.ideaId ? ideas()[sj.ideaId] : null;
-    if (ij) groups.push({ title: ij.emoji+' '+ij.name, need: !sj.cooked && sj.ideaId, rows: shopLines(sj.ideaId, ij.ings).map(function(l){
-      return { act:'shopck', key:l.key, label:l.label, ck:!!shop()[l.key] };
-    }) });
+    if (ij) shopLines(sj.ideaId, ij.ings).forEach(function(l){
+      var k = textKey(l.label), row = same[k], ck = !!shop()[l.key];
+      if (!row){ rows.push(same[k] = { act:'shopck', keys:[l.key], name:l.label, ck:ck }); return; }
+      row.keys.push(l.key);
+      row.ck = row.ck && ck;
+    });
   }
-  groups.push({ title:'Extras', rows: Object.keys(ex).reverse().map(function(k){
+  rows.forEach(function(r){ r.key = r.keys.join(' '); r.label = r.name+(r.keys.length > 1 ? ' \u00d7'+r.keys.length : ''); });
+  return rows.concat(extraRows());
+}
+function extraRows(){
+  var ex = extras();
+  return Object.keys(ex).reverse().map(function(k){
     return { act:'extrack', key:k, label:ex[k].name, ck:!!ex[k].done };
-  }) });
-  var html = '', trolley = '', total = 0, done = 0;
-  groups.forEach(function(g){
-    var rows = '';
-    g.rows.forEach(function(it){
+  });
+}
+var byMeal = false;
+function renderShop(){
+  var html = '', total = 0, done = 0;
+  function section(rows){
+    var todo = '', trolley = '';
+    rows.forEach(function(it){
       it.id = it.act+':'+it.key;
       total++;
       if (it.ck) done++;
-      if (it.ck && !settling[it.id]) trolley += shopRow(it); else rows += shopRow(it);
+      if (it.ck && !settling[it.id]) trolley += shopRow(it); else todo += shopRow(it);
     });
-    /* say so when a planned meal has nothing to shop from */
-    if (!g.rows.length && g.need) rows = '<div class="shopitem need"><button class="linkbtn" data-act="addings" data-id="'+g.need+'">Add ingredients</button></div>';
-    if (rows) html += '<div class="shopmeal">'+esc(g.title)+'</div>'+rows;
-  });
-  if (trolley) html += '<div class="shopmeal">In the trolley</div>'+trolley;
+    return todo + trolley;
+  }
+  for (var j=0;j<MAX_SLOTS;j++){
+    var s = slot(j), o = s && s.ideaId ? ideas()[s.ideaId] : null;
+    if (!o) continue;
+    var lines = shopLines(s.ideaId, o.ings);
+    if (byMeal){
+      html += '<div class="shophead"><strong>'+esc(o.name)+'</strong>'
+        + (lines.length ? '<button class="linkbtn" data-act="editings" data-id="'+esc(s.ideaId)+'">Edit</button>' : '')
+        + '<button class="linkbtn" data-act="addings" data-id="'+esc(s.ideaId)+'">+ Add</button></div>';
+      html += section(lines.map(function(l){
+        return { act:'shopck', key:l.key, label:l.label, ck:!!shop()[l.key] };
+      }));
+    } else if (!s.cooked && !lines.length){
+      html += '<div class="shopitem need"><button class="linkbtn" data-act="addings" data-id="'+esc(s.ideaId)+'">Add ingredients for '+esc(o.name)+'</button></div>';
+    }
+  }
+  if (!byMeal) html += section(shopRows());
+  else if (Object.keys(extras()).length) html += '<div class="shophead"><strong>Extras</strong></div>'+section(extraRows());
   document.getElementById('shopcard').innerHTML = html;
   document.getElementById('shopempty').style.display = html ? 'none' : '';
   document.getElementById('clearlistbtn').style.display = total ? '' : 'none';
@@ -1850,7 +1884,7 @@ function openSheet(id){
   document.getElementById('toast').classList.add('up');   // clear of the sheet's buttons
   document.getElementById(id).classList.add('show');
   if (id === 'meal-overlay') document.getElementById('newname').focus();
-  if (id === 'ings-overlay') document.getElementById('ingstext').focus();
+  if (id === 'ings-overlay') document.getElementById(addingItem ? 'ingsitem' : 'ingstext').focus();
 }
 function closeSheets(){
   SHEETS.forEach(function(id){ document.getElementById(id).classList.remove('show'); });
@@ -1931,10 +1965,26 @@ document.getElementById('view-shop').addEventListener('click', function(ev){
     if (v && Store.patch({ ['extras/'+uid()]: { name:v, done:false } })){ inp.value = ''; toast('Added '+v); }
     inp.focus();
   }
-  else if (act === 'addings'){
+  else if (act === 'bymeal' || act === 'allitems'){
+    byMeal = act === 'bymeal';
+    document.querySelectorAll('#shopviews button').forEach(function(btn){
+      btn.classList.toggle('on', btn === b);
+      btn.setAttribute('aria-pressed', String(btn === b));
+    });
+    renderShop();
+  }
+  else if (act === 'addings' || act === 'editings'){
     ingsFor = b.dataset.id;
+    addingItem = act === 'addings';
+    ingsBase = mealDetails(ingsFor).ings;
     document.getElementById('ingstitle').textContent = ideas()[ingsFor].name;
-    document.getElementById('ingstext').value = '';
+    document.getElementById('ingslabel').textContent = addingItem ? 'New ingredient' : 'Ingredients, one per line';
+    document.getElementById('ingstext').value = ingsBase;
+    document.getElementById('ingstext').style.display = addingItem ? 'none' : '';
+    document.getElementById('ingsitem').value = '';
+    document.getElementById('ingsitem').style.display = addingItem ? '' : 'none';
+    document.getElementById('ingssave').textContent = addingItem ? 'Add ingredient' : 'Save ingredients';
+    document.getElementById('ingsclose').textContent = addingItem ? 'Done' : 'Cancel';
     openSheet('ings-overlay');
   }
   else if (act === 'rmextra'){
@@ -1950,13 +2000,20 @@ document.getElementById('view-shop').addEventListener('click', function(ev){
     else toast('These come from your planned meals');
   }
 });
-var ingsFor = null;
+var ingsFor = null, ingsBase = '', addingItem = false;
+document.getElementById('ingsitem').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter' && !ev.isComposing) document.getElementById('ingssave').click();
+});
 document.getElementById('ingssave').addEventListener('click', function(){
-  var el = document.getElementById('ingstext'), text = el.value.replace(/\s+$/,'');
-  if (!text.trim()){ el.focus(); return; }
+  var el = document.getElementById(addingItem ? 'ingsitem' : 'ingstext'), text = el.value.trim();
+  if (addingItem && !text){ el.focus(); return; }
   if (!ideas()[ingsFor]){ closeSheets(); toast('That meal has been deleted'); return; }
-  var fields = { ings: mergeLines('', text, mealDetails(ingsFor).ings) };
-  if (Store.patch(mealPatch(ingsFor,fields), function(){ toast('Ingredients saved'); })) closeSheets();
+  var current = mealDetails(ingsFor).ings;
+  var next = addingItem ? [current.trim(),text].filter(Boolean).join('\n') : mergeLines(ingsBase,text,current);
+  var message = addingItem ? 'Added '+text : 'Ingredients saved';
+  if (!Store.patch(mealPatch(ingsFor,{ings:next}), function(){ toast(message); })) return;
+  if (addingItem){ el.value = ''; el.focus(); }
+  else closeSheets();
 });
 document.getElementById('extrainput').addEventListener('keydown', function(ev){
   if (ev.key === 'Enter') document.querySelector('[data-act="addextra"]').click();
@@ -1965,7 +2022,7 @@ document.getElementById('view-shop').addEventListener('change', function(ev){
   var b = ev.target.closest('[data-act]');
   if (!b) return;
   var on = b.checked, key = b.dataset.key, patch = {};
-  if (b.dataset.act === 'shopck') patch['shop/'+key] = on ? true : null;
+  if (b.dataset.act === 'shopck') key.split(' ').forEach(function(k){ patch['shop/'+k] = on ? true : null; });
   else if (b.dataset.act === 'extrack') patch['extras/'+key+'/done'] = on;
   else return;
   if (on) settle(b.dataset.act+':'+key);
